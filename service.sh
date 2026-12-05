@@ -1,0 +1,39 @@
+#!/system/bin/sh
+MODDIR=${0%/*}
+
+while [ "$(getprop sys.boot_completed)" != "1" ]; do
+  sleep 2
+done
+
+i=0
+while ! cmd wifi status >/dev/null 2>&1; do
+  sleep 2
+  i=$((i + 1))
+  [ "$i" -ge 20 ] && break
+done
+sleep 3
+
+CC="US"
+[ -f "$MODDIR/country.conf" ] && CC=$(tr -d ' \r\n' < "$MODDIR/country.conf")
+
+if [ "$CC" = "ID" ] || [ "$CC" = "DISABLED" ]; then
+  cmd wifi force-country-code disabled >/dev/null 2>&1
+  exit 0
+fi
+
+[ -z "$CC" ] && CC="US"
+cmd wifi force-country-code enabled "$CC" >/dev/null 2>&1
+sleep 1
+
+CUR=$(iw reg get 2>/dev/null | awk '/phy#0/{f=1} f && /country/{print $2; exit}' | tr -d ':')
+if [ "$CUR" != "$CC" ]; then
+  if dumpsys wifi 2>/dev/null | grep -q "Wi-Fi is enabled"; then
+    svc wifi disable >/dev/null 2>&1
+    sleep 2
+    cmd wifi force-country-code enabled "$CC" >/dev/null 2>&1
+    svc wifi enable >/dev/null 2>&1
+    sleep 4
+  fi
+fi
+
+wpa_cli -i wlan0 driver COUNTRY "$CC" >/dev/null 2>&1
