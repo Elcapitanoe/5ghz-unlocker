@@ -25,6 +25,7 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        ref: ${{ github.ref }}
 
       - name: Resolve version, versionCode, and filename
         env:
