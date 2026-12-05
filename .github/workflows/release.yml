@@ -1,0 +1,95 @@
+name: Build & Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version & tag (leave empty to auto-bump patch, e.g. 1.0.0 -> 1.0.1)"
+        required: false
+        default: ""
+      version_code:
+        description: "Module versionCode (leave empty to auto-calculate from version)"
+        required: false
+        default: ""
+      filename:
+        description: "Custom zip filename (leave empty for 5GHz-Unlocker-SWEET-v<version>.zip)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve version, versionCode, and filename
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_VER: ${{ inputs.version }}
+          INPUT_CODE: ${{ inputs.version_code }}
+          INPUT_FILE: ${{ inputs.filename }}
+        run: |
+          if [ -n "$INPUT_VER" ]; then
+            VER="$INPUT_VER"
+          else
+            LAST_TAG=$(gh release list --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || true)
+            LAST_TAG="${LAST_TAG#v}"
+            if echo "$LAST_TAG" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              MAJOR=$(echo "$LAST_TAG" | cut -d. -f1)
+              MINOR=$(echo "$LAST_TAG" | cut -d. -f2)
+              PATCH=$(echo "$LAST_TAG" | cut -d. -f3)
+              VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
+            else
+              VER="1.0.0"
+            fi
+          fi
+
+          if [ -n "$INPUT_CODE" ]; then
+            CODE="$INPUT_CODE"
+          else
+            CODE=$(echo "$VER" | awk -F. '{printf "%d", ($1*100) + ($2*10) + $3}')
+          fi
+
+          if [ -n "$INPUT_FILE" ]; then
+            ZIP_NAME="$INPUT_FILE"
+            case "$ZIP_NAME" in
+              *.zip) ;;
+              *) ZIP_NAME="${ZIP_NAME}.zip" ;;
+            esac
+          else
+            ZIP_NAME="5GHz-Unlocker-SWEET-v${VER}.zip"
+          fi
+
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
+          echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
+
+      - name: Update version metadata
+        run: |
+          sed -i "s/^version=.*/version=${VER}/" module.prop
+          sed -i "s/^versionCode=.*/versionCode=${CODE}/" module.prop
+          sed -i "s/1\.0\.0 (100)/${VER} (${CODE})/g" webroot/index.html
+
+      - name: Package module zip
+        run: |
+          chmod +x META-INF/com/google/android/update-binary service.sh action.sh
+          zip -r9 "$ZIP_NAME" \
+            META-INF \
+            module.prop \
+            service.sh \
+            action.sh \
+            country.conf \
+            webroot \
+            system
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VER }}
+          name: ${{ env.VER }}
+          files: ${{ env.ZIP_NAME }}
+          generate_release_notes: true
