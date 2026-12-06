@@ -34,7 +34,7 @@ If you do not use a WebUI manager, simply tap the **Action** button on the **5GH
 ### Option 2: WebUI (KernelSU / APatch / KsuWebUI)
 Open the **WebUI** button on the **5GHz Unlocker** module card:
 - **Home:** View your active chipset, regulatory domain, Wi-Fi network, channel, and RX/TX link speed, or tap **Unlock 5GHz** to apply `US` and reconnect in one tap.
-- **Region:** Switch between `US`, `SG`, `JP`, `GB`, or `ID` (default) and save it for future boots.
+- **Region:** Switch between `US`, `SG`, `JP`, `GB`, or `ID` (stock/no override) and save it for future boots.
 - **Options:** Change interface language (`English` / `Indonesia`), switch theme (`System` / `Dark` / `Light`), or reset back to default.
 
 ## Notes
