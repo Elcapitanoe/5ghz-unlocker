@@ -294,7 +294,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
       <div>
         <div class="banner-title" id="bStatus">Active</div>
-        <div class="banner-sub" data-i18n="bannerVer">Version: 1.0.0 (100)</div>
+        <div class="banner-sub" data-i18n="bannerVer"></div>
       </div>
     </div>
 
@@ -345,7 +345,7 @@
     </div>
 
     <div class="action-row">
-      <button class="pill-btn full" id="unlockBtn" onclick="unlock5GHz()">
+      <button class="pill-btn full" id="unlockBtn" data-lockable onclick="unlock5GHz()">
         <span class="btn-spinner"></span>
         <span id="unlockLabel" data-i18n="unlockBtn">Unlock 5GHz</span>
       </button>
@@ -361,11 +361,11 @@
     <div class="sec-label" data-i18n="ccOverride">Country Code Override</div>
     <div class="group">
       <div class="cc-list" id="ccGrid">
-        <button class="cc-btn" data-cc="US" onclick="setCountry('US')">US</button>
-        <button class="cc-btn" data-cc="SG" onclick="setCountry('SG')">SG</button>
-        <button class="cc-btn" data-cc="JP" onclick="setCountry('JP')">JP</button>
-        <button class="cc-btn" data-cc="GB" onclick="setCountry('GB')">GB</button>
-        <button class="cc-btn" data-cc="ID" onclick="setCountry('ID')">ID</button>
+        <button class="cc-btn" data-cc="US" data-lockable onclick="setCountry('US')">US</button>
+        <button class="cc-btn" data-cc="SG" data-lockable onclick="setCountry('SG')">SG</button>
+        <button class="cc-btn" data-cc="JP" data-lockable onclick="setCountry('JP')">JP</button>
+        <button class="cc-btn" data-cc="GB" data-lockable onclick="setCountry('GB')">GB</button>
+        <button class="cc-btn" data-cc="ID" data-lockable onclick="setCountry('ID')">ID</button>
       </div>
       <div class="item">
         <div class="item-body">
@@ -376,7 +376,7 @@
     </div>
 
     <div class="action-row">
-      <button class="pill-btn" data-i18n="restartWifi" onclick="toggleWifi()">Restart Wi-Fi</button>
+      <button class="pill-btn" data-lockable data-i18n="restartWifi" onclick="toggleWifi()">Restart Wi-Fi</button>
       <button class="pill-btn" data-i18n="refreshStatus" onclick="manualRefresh()">Refresh Status</button>
     </div>
   </section>
@@ -417,7 +417,7 @@
       <div class="item">
         <div class="item-body">
           <div class="item-title">5GHz Unlocker</div>
-          <div class="item-sub" data-i18n="modVer">Version 1.0.0 (100)</div>
+          <div class="item-sub" data-i18n="modVer"></div>
         </div>
       </div>
       <div class="item">
@@ -435,7 +435,7 @@
     </div>
 
     <div class="action-row">
-      <button class="pill-btn danger" data-i18n="resetBtn" onclick="setCountry('ID')">Reset Country Code to Default (ID)</button>
+      <button class="pill-btn danger" data-lockable data-i18n="resetBtn" onclick="setCountry('ID')">Reset Country Code to Default (ID)</button>
     </div>
   </section>
 
@@ -458,14 +458,19 @@
 
 <script>
 const MODDIR = "/data/adb/modules/sweet_5ghz_unlock";
+const APP_VER = "1.0.0 (100)";
+const VALID_CC = new Set(["US", "SG", "JP", "GB", "ID"]);
+const $ = (id) => document.getElementById(id);
+
 let currentLang = "en";
 let toastTimer = null;
+let isBusy = false;
 
 const I18N = {
   en: {
     active: "Active",
     disconnected: "Disconnected",
-    bannerVer: "Version: 1.0.0 (100)",
+    bannerVer: "Version: " + APP_VER,
     chipset: "Wi-Fi Chipset",
     regDomain: "Active Reg Domain (phy#0)",
     wifiNet: "Wi-Fi Network",
@@ -491,7 +496,7 @@ const I18N = {
     themeDark: "Dark",
     themeLight: "Light",
     modInfo: "Module Info",
-    modVer: "Version 1.0.0 (100)",
+    modVer: "Version " + APP_VER,
     author: "Author",
     targetCfg: "Target Config",
     resetBtn: "Reset Country Code to Default (ID)",
@@ -505,7 +510,7 @@ const I18N = {
   id: {
     active: "Aktif",
     disconnected: "Terputus",
-    bannerVer: "Versi: 1.0.0 (100)",
+    bannerVer: "Versi: " + APP_VER,
     chipset: "Chipset Wi-Fi",
     regDomain: "Reg Domain Aktif (phy#0)",
     wifiNet: "Jaringan Wi-Fi",
@@ -531,7 +536,7 @@ const I18N = {
     themeDark: "Gelap",
     themeLight: "Terang",
     modInfo: "Info Modul",
-    modVer: "Versi 1.0.0 (100)",
+    modVer: "Versi " + APP_VER,
     author: "Pembuat",
     targetCfg: "Target Konfigurasi",
     resetBtn: "Reset Kode Negara ke Default (ID)",
@@ -576,16 +581,16 @@ function setTheme(val) {
 (function initPrefs() {
   const savedLang = localStorage.getItem("sweet5g_lang") || "en";
   currentLang = savedLang === "id" ? "id" : "en";
-  document.getElementById("langSel").value = currentLang;
+  $("langSel").value = currentLang;
   applyLang();
 
   const savedTheme = localStorage.getItem("sweet5g_theme") || "system";
-  document.getElementById("themeSel").value = savedTheme;
+  $("themeSel").value = savedTheme;
   setTheme(savedTheme);
 })();
 
 function showToast(msg) {
-  const el = document.getElementById("toast");
+  const el = $("toast");
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(toastTimer);
@@ -593,10 +598,17 @@ function showToast(msg) {
 }
 
 function switchTab(id, btn) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("tab-" + id).classList.add("active");
+  $("tab-" + id).classList.add("active");
   btn.classList.add("active");
+}
+
+function setBusy(busy) {
+  isBusy = busy;
+  document.querySelectorAll("[data-lockable]").forEach(btn => {
+    btn.disabled = busy;
+  });
 }
 
 function rawExec(cmd) {
@@ -658,7 +670,9 @@ async function execB64(cmd) {
   const res = await rawExec("(" + cmd + ") 2>/dev/null | base64 | tr -d '\n'");
   if (res.errno !== 0 || !res.stdout) return res;
   try {
-    return { errno: 0, stdout: atob(res.stdout.trim()), stderr: res.stderr };
+    const bin = atob(res.stdout.trim());
+    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    return { errno: 0, stdout: new TextDecoder().decode(bytes), stderr: res.stderr };
   } catch (_) {
     return res;
   }
@@ -699,19 +713,19 @@ function parseLink(out) {
   const rx = get(/rx bitrate:\s*([^\n]+)/);
   const tx = get(/tx bitrate:\s*([^\n]+)/);
 
-  document.getElementById("bStatus").textContent = ssid !== "-" ? t("active") : t("disconnected");
-  document.getElementById("ssid").textContent = ssid;
-  document.getElementById("freq").textContent = f !== "-" ? (f + " MHz" + (ch ? " (" + ch + ")" : "")) : "-";
-  document.getElementById("rxSpeed").textContent = formatRate(rx);
-  document.getElementById("txSpeed").textContent = formatRate(tx);
-  document.getElementById("sig").textContent = sig;
+  $("bStatus").textContent = ssid !== "-" ? t("active") : t("disconnected");
+  $("ssid").textContent = ssid;
+  $("freq").textContent = f !== "-" ? (f + " MHz" + (ch ? " (" + ch + ")" : "")) : "-";
+  $("rxSpeed").textContent = formatRate(rx);
+  $("txSpeed").textContent = formatRate(tx);
+  $("sig").textContent = sig;
   return ssid !== "-";
 }
 
 function parseReg(out) {
   const phyPart = out.split(/phy#0[^\n]*\n/)[1] || out;
   const cm = phyPart.match(/country\s+([A-Z0-9]{2})/);
-  document.getElementById("reg").textContent = cm ? cm[1] : "-";
+  $("reg").textContent = cm ? cm[1] : "-";
 }
 
 function highlightCC(cc) {
@@ -723,7 +737,7 @@ function highlightCC(cc) {
 async function refreshAll() {
   const res = await execB64("iw dev wlan0 link; echo '===REG==='; iw reg get; echo '===CONF==='; cat " + MODDIR + "/country.conf || echo US");
   if (res.errno !== 0 && !res.stdout) {
-    document.getElementById("ccNote").textContent = t("noteErr")(res.stderr || "check WebUI permissions");
+    $("ccNote").textContent = t("noteErr")(res.stderr || "check WebUI permissions");
     return false;
   }
   const [linkPart, rest1 = ""] = res.stdout.split("===REG===");
@@ -733,23 +747,24 @@ async function refreshAll() {
   if (linkPart.includes("SSID:")) {
     connected = parseLink(linkPart);
   } else {
-    document.getElementById("bStatus").textContent = t("disconnected");
-    document.getElementById("ssid").textContent = t("disconnected");
-    document.getElementById("freq").textContent = "-";
-    document.getElementById("rxSpeed").textContent = "-";
-    document.getElementById("txSpeed").textContent = "-";
-    document.getElementById("sig").textContent = "-";
+    $("bStatus").textContent = t("disconnected");
+    $("ssid").textContent = t("disconnected");
+    $("freq").textContent = "-";
+    $("rxSpeed").textContent = "-";
+    $("txSpeed").textContent = "-";
+    $("sig").textContent = "-";
   }
   if (regPart.trim()) parseReg(regPart);
-  const saved = confPart.trim() || "US";
+
+  const rawSaved = confPart.trim().toUpperCase();
+  const saved = rawSaved === "DISABLED" || !rawSaved ? (rawSaved === "DISABLED" ? "ID" : "US") : rawSaved;
   highlightCC(saved);
-  document.getElementById("ccNote").textContent =
-    saved === "ID" ? t("noteDefault") : t("noteSaved")(saved);
+  $("ccNote").textContent = saved === "ID" ? t("noteDefault") : t("noteSaved")(saved);
   return connected;
 }
 
 async function manualRefresh() {
-  const btn = document.getElementById("refBtn");
+  const btn = $("refBtn");
   if (btn) {
     btn.classList.remove("spin-once");
     void btn.offsetWidth;
@@ -772,39 +787,58 @@ async function waitReconnectAndRefresh(doneMsg) {
   await refreshAll();
 }
 
+async function runWifiAction(cmd, doneMsg) {
+  const res = await rawExec(cmd);
+  if (res.errno !== 0) {
+    showToast(t("noteErr")(res.stderr || "command failed"));
+    return false;
+  }
+  await waitReconnectAndRefresh(doneMsg);
+  return true;
+}
+
 async function unlock5GHz() {
-  const btn = document.getElementById("unlockBtn");
-  const lbl = document.getElementById("unlockLabel");
-  btn.disabled = true;
+  if (isBusy) return;
+  setBusy(true);
+  const btn = $("unlockBtn");
+  const lbl = $("unlockLabel");
   btn.classList.add("loading");
   lbl.textContent = t("unlockBusy");
   showToast(t("unlockBusy"));
   await new Promise(r => setTimeout(r, 40));
 
-  await rawExec("printf 'US\n' > " + MODDIR + "/country.conf && (svc wifi disable; sleep 2; cmd wifi force-country-code enabled US; svc wifi enable) >/dev/null 2>&1 &");
-  await waitReconnectAndRefresh(t("unlockDone"));
+  await runWifiAction(
+    "printf 'US\\n' > " + MODDIR + "/country.conf && (svc wifi disable; sleep 2; cmd wifi force-country-code enabled US; svc wifi enable) >/dev/null 2>&1 &",
+    t("unlockDone")
+  );
 
   btn.classList.remove("loading");
-  btn.disabled = false;
   lbl.textContent = t("unlockBtn");
+  setBusy(false);
 }
 
 async function setCountry(cc) {
+  if (isBusy || !VALID_CC.has(cc)) return;
+  setBusy(true);
   highlightCC(cc);
   showToast(t("toastApplying")(cc));
   await new Promise(r => setTimeout(r, 40));
+
   const cmd = cc === "ID"
-    ? "printf 'ID\n' > " + MODDIR + "/country.conf && (cmd wifi force-country-code disabled; svc wifi disable; sleep 2; svc wifi enable) >/dev/null 2>&1 &"
-    : "printf '" + cc + "\n' > " + MODDIR + "/country.conf && (svc wifi disable; sleep 2; cmd wifi force-country-code enabled " + cc + "; svc wifi enable) >/dev/null 2>&1 &";
-  await rawExec(cmd);
-  await waitReconnectAndRefresh(t("toastRefreshed"));
+    ? "printf 'ID\\n' > " + MODDIR + "/country.conf && (cmd wifi force-country-code disabled; svc wifi disable; sleep 2; svc wifi enable) >/dev/null 2>&1 &"
+    : "printf '" + cc + "\\n' > " + MODDIR + "/country.conf && (svc wifi disable; sleep 2; cmd wifi force-country-code enabled " + cc + "; svc wifi enable) >/dev/null 2>&1 &";
+
+  await runWifiAction(cmd, t("toastRefreshed"));
+  setBusy(false);
 }
 
 async function toggleWifi() {
+  if (isBusy) return;
+  setBusy(true);
   showToast(t("toastRestart"));
   await new Promise(r => setTimeout(r, 40));
-  await rawExec("(svc wifi disable; sleep 2; svc wifi enable) >/dev/null 2>&1 &");
-  await waitReconnectAndRefresh(t("toastRefreshed"));
+  await runWifiAction("(svc wifi disable; sleep 2; svc wifi enable) >/dev/null 2>&1 &", t("toastRefreshed"));
+  setBusy(false);
 }
 
 refreshAll();

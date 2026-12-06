@@ -17,23 +17,26 @@ svc wifi enable >/dev/null 2>&1
 
 echo "- Waiting for Wi-Fi connection..."
 i=0
-CONNECTED=0
+LINK=""
 while [ "$i" -lt 10 ]; do
   sleep 1
-  if iw dev wlan0 link 2>/dev/null | grep -q "SSID:"; then
-    CONNECTED=1
-    break
-  fi
+  OUT=$(iw dev wlan0 link 2>/dev/null)
+  case "$OUT" in
+    *"SSID:"*)
+      LINK="$OUT"
+      break
+      ;;
+  esac
   i=$((i + 1))
 done
 
-REG=$(iw reg get 2>/dev/null | awk '/phy#0/{f=1} f && /country/{print $2; exit}' | tr -d ':')
+REG=$(iw reg get 2>/dev/null | awk '/phy#0/{f=1} f && /country/{sub(/:/, "", $2); print $2; exit}')
 echo "- Active Reg Domain (phy#0): ${REG:-unknown}"
 
-if [ "$CONNECTED" -eq 1 ]; then
-  SSID=$(iw dev wlan0 link 2>/dev/null | awk -F'SSID: ' '/SSID:/{print $2; exit}')
-  FREQ=$(iw dev wlan0 link 2>/dev/null | awk '/freq:/{print $2; exit}')
-  RATE=$(iw dev wlan0 link 2>/dev/null | awk -F'rx bitrate: ' '/rx bitrate:/{print $2; exit}')
+if [ -n "$LINK" ]; then
+  SSID=$(printf '%s\n' "$LINK" | awk -F'SSID: ' '/SSID:/{print $2; exit}')
+  FREQ=$(printf '%s\n' "$LINK" | awk '/freq:/{print $2; exit}')
+  RATE=$(printf '%s\n' "$LINK" | awk -F'rx bitrate: ' '/rx bitrate:/{print $2; exit}')
   echo "- Connected to: $SSID ($FREQ MHz)"
   echo "- RX Link Speed: $RATE"
 else
