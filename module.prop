@@ -4,3 +4,4 @@ version=1.0.2
 versionCode=102
 author=Domi Adiwijaya
 description=Unlock 5GHz 80MHz bandwidth & 2x2 MIMO for Redmi Note 10 Pro (sweet)
+updateJson=https://github.com/Elcapitanoe/5ghz-unlocker/releases/latest/download/update.json
