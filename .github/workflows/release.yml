@@ -78,7 +78,7 @@ jobs:
           sed -i "s/^versionCode=.*/versionCode=${CODE}/" module.prop
           sed -i -E "s/[0-9]+\.[0-9]+\.[0-9]+ \([0-9]+\)/${VER} (${CODE})/g" webroot/index.html
 
-      - name: Package module zip
+      - name: Package module zip & generate update.json
         run: |
           chmod +x META-INF/com/google/android/update-binary customize.sh service.sh action.sh
           zip -r9 "$ZIP_NAME" \
@@ -91,10 +91,19 @@ jobs:
             webroot \
             system
 
+          jq -n \
+            --arg ver "$VER" \
+            --argjson code "$CODE" \
+            --arg zip "https://github.com/${{ github.repository }}/releases/download/${VER}/${ZIP_NAME}" \
+            --arg log "https://raw.githubusercontent.com/${{ github.repository }}/main/changelog.md" \
+            '{version: $ver, versionCode: $code, zipUrl: $zip, changelog: $log}' > update.json
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.VER }}
           name: ${{ env.VER }}
-          files: ${{ env.ZIP_NAME }}
+          files: |
+            ${{ env.ZIP_NAME }}
+            update.json
           generate_release_notes: true
