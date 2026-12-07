@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version & tag (leave empty to auto-bump patch, e.g. 1.0.0 -> 1.0.1)"
+        description: "Release version & tag (leave empty to auto-bump patch, e.g. 1.0.2 -> 1.0.3)"
         required: false
         default: ""
       version_code:
@@ -48,7 +48,7 @@ jobs:
               PATCH=$(echo "$LAST_TAG" | cut -d. -f3)
               VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
             else
-              VER="1.0.0"
+              VER="1.0.2"
             fi
           fi
 
@@ -76,14 +76,15 @@ jobs:
         run: |
           sed -i "s/^version=.*/version=${VER}/" module.prop
           sed -i "s/^versionCode=.*/versionCode=${CODE}/" module.prop
-          sed -i "s/1\.0\.0 (100)/${VER} (${CODE})/g" webroot/index.html
+          sed -i -E "s/[0-9]+\.[0-9]+\.[0-9]+ \([0-9]+\)/${VER} (${CODE})/g" webroot/index.html
 
       - name: Package module zip
         run: |
-          chmod +x META-INF/com/google/android/update-binary service.sh action.sh
+          chmod +x META-INF/com/google/android/update-binary customize.sh service.sh action.sh
           zip -r9 "$ZIP_NAME" \
             META-INF \
             module.prop \
+            customize.sh \
             service.sh \
             action.sh \
             country.conf \
