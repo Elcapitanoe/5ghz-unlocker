@@ -35,6 +35,7 @@ If you do not use a WebUI manager, simply tap the **Action** button on the **5GH
 Open the **WebUI** button on the **5GHz Unlocker** module card:
 - **Home:** View your active chipset, regulatory domain, Wi-Fi network, channel, and RX/TX link speed, or tap **Unlock 5GHz** to apply `US` and reconnect in one tap.
 - **Region:** Switch between `US`, `SG`, `JP`, `GB`, or `ID` (stock/no override) and save it for future boots.
+- **Logs:** Inspect persistent execution history from both WebUI actions and CLI (`action.sh`), or clear saved logs.
 - **Options:** Change interface language (`English` / `Indonesia`), switch theme (`System` / `Dark` / `Light`), or reset back to default.
 
 ## Notes
