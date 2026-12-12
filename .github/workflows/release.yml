@@ -3,14 +3,6 @@ name: Build & Release
 on:
   workflow_dispatch:
     inputs:
-      version:
-        description: "Release version & tag (leave empty to auto-bump patch, e.g. 1.0.2 -> 1.0.3)"
-        required: false
-        default: ""
-      version_code:
-        description: "Module versionCode (leave empty to auto-calculate from version)"
-        required: false
-        default: ""
       filename:
         description: "Custom zip filename (leave empty for 5GHz-Unlocker-SWEET-v<version>.zip)"
         required: false
@@ -30,32 +22,16 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
-      - name: Resolve version, versionCode, and filename
+      - name: Read version metadata from module.prop
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          INPUT_VER: ${{ inputs.version }}
-          INPUT_CODE: ${{ inputs.version_code }}
           INPUT_FILE: ${{ inputs.filename }}
         run: |
-          if [ -n "$INPUT_VER" ]; then
-            VER="$INPUT_VER"
-          else
-            LAST_TAG=$(gh release list --limit 1 --json tagName -q '.[0].tagName' 2>/dev/null || true)
-            LAST_TAG="${LAST_TAG#v}"
-            if echo "$LAST_TAG" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-              MAJOR=$(echo "$LAST_TAG" | cut -d. -f1)
-              MINOR=$(echo "$LAST_TAG" | cut -d. -f2)
-              PATCH=$(echo "$LAST_TAG" | cut -d. -f3)
-              VER="${MAJOR}.${MINOR}.$((PATCH + 1))"
-            else
-              VER="1.0.2"
-            fi
-          fi
+          VER=$(grep -E '^version=' module.prop | cut -d= -f2 | tr -d '\r\n')
+          CODE=$(grep -E '^versionCode=' module.prop | cut -d= -f2 | tr -d '\r\n')
 
-          if [ -n "$INPUT_CODE" ]; then
-            CODE="$INPUT_CODE"
-          else
-            CODE=$(echo "$VER" | awk -F. '{printf "%d", ($1*100) + ($2*10) + $3}')
+          if [ -z "$VER" ] || [ -z "$CODE" ]; then
+            echo "Missing version or versionCode in module.prop"
+            exit 1
           fi
 
           if [ -n "$INPUT_FILE" ]; then
@@ -71,12 +47,6 @@ jobs:
           echo "VER=$VER" >> "$GITHUB_ENV"
           echo "CODE=$CODE" >> "$GITHUB_ENV"
           echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
-
-      - name: Update version metadata
-        run: |
-          sed -i "s/^version=.*/version=${VER}/" module.prop
-          sed -i "s/^versionCode=.*/versionCode=${CODE}/" module.prop
-          sed -i -E "s/[0-9]+\.[0-9]+\.[0-9]+ \([0-9]+\)/${VER} (${CODE})/g" webroot/index.html
 
       - name: Package module zip & generate update.json
         run: |
