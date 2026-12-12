@@ -15,6 +15,13 @@ if [ -f "$EXISTING_CONF" ]; then
   esac
 fi
 
+EXISTING_LOG="/data/adb/modules/$MOD_ID/exec.log"
+if [ -f "$EXISTING_LOG" ]; then
+  ui_print "- Preserving existing exec.log"
+  cp -f "$EXISTING_LOG" "$MODPATH/exec.log"
+fi
+
 set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
+[ -f "$MODPATH/exec.log" ] && set_perm "$MODPATH/exec.log" 0 0 0644
