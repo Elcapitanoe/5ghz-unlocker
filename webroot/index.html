@@ -77,6 +77,7 @@
     align-items: center;
     margin-bottom: 18px;
   }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
   .page-title { font-size: 24px; font-weight: 600; letter-spacing: -0.3px; }
   .icon-btn {
     width: 40px;
@@ -128,6 +129,8 @@
   .item svg { width: 20px; height: 20px; color: var(--muted); flex-shrink: 0; }
   .item-body { flex: 1; min-width: 0; }
   .item-title { font-size: 15px; font-weight: 500; }
+  .item-link { color: var(--pill-text); text-decoration: none; }
+  .item-link:active { opacity: 0.75; }
   .item-sub {
     font-size: 13px;
     color: var(--muted);
@@ -204,6 +207,58 @@
     border-radius: 12px;
     padding: 8px 12px;
   }
+  .log-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-item.expandable { cursor: pointer; }
+  .log-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .log-action { font-size: 14px; font-weight: 600; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+  .log-badges { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.2px;
+  }
+  .badge-src { background: var(--surface-2); color: var(--muted); }
+  .badge-ok { background: var(--pill); color: var(--pill-text); }
+  .badge-err { background: var(--danger); color: var(--danger-text); }
+  .log-chev {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    transition: transform 0.16s ease;
+    flex-shrink: 0;
+  }
+  .log-item.expanded .log-chev { transform: rotate(180deg); }
+  .log-detail { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+  .log-time { font-size: 11px; color: var(--muted); opacity: 0.85; font-variant-numeric: tabular-nums; }
+  .log-raw {
+    display: none;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .log-item.expanded .log-raw { display: block; }
+  .log-empty { padding: 28px 18px; text-align: center; color: var(--muted); font-size: 13px; }
   .tab { display: none; }
   .tab.active { display: block; }
   .toast {
@@ -231,8 +286,8 @@
     background: var(--nav-bg);
     border-top: 1px solid var(--divider);
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding: 8px 12px calc(10px + var(--inset-bottom));
+    grid-template-columns: repeat(4, 1fr);
+    padding: 8px 8px calc(10px + var(--inset-bottom));
     z-index: 10;
   }
   .nav-btn {
@@ -247,7 +302,7 @@
     font-weight: 500;
     cursor: pointer;
   }
-  .nav-pill { padding: 4px 18px; border-radius: 999px; display: grid; place-items: center; }
+  .nav-pill { padding: 4px 14px; border-radius: 999px; display: grid; place-items: center; }
   .nav-btn.active { color: var(--text); }
   .nav-btn.active .nav-pill { background: var(--pill); color: var(--pill-text); }
   .nav-btn svg { width: 20px; height: 20px; }
@@ -356,6 +411,24 @@
     </div>
   </section>
 
+  <section id="tab-logs" class="tab">
+    <div class="top-bar">
+      <div class="page-title" data-i18n="tabLogs">Logs</div>
+      <div class="top-actions">
+        <button class="icon-btn" id="logRefBtn" onclick="refreshLogs(true)" aria-label="Refresh Logs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+        <button class="icon-btn" id="logClearBtn" data-lockable onclick="clearLogs()" aria-label="Clear Logs">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="group" id="logList">
+      <div class="log-empty" data-i18n="logsEmpty">No execution logs yet.</div>
+    </div>
+  </section>
+
   <section id="tab-options" class="tab">
     <div class="top-bar">
       <div class="page-title" data-i18n="tabOptions">Options</div>
@@ -402,6 +475,12 @@
       </div>
       <div class="item">
         <div class="item-body">
+          <div class="item-title" data-i18n="repo">Repository</div>
+          <div class="item-sub"><a class="item-link" href="https://github.com/Elcapitanoe/5ghz-unlocker" onclick="openRepo(event)">https://github.com/Elcapitanoe/5ghz-unlocker</a></div>
+        </div>
+      </div>
+      <div class="item">
+        <div class="item-body">
           <div class="item-title" data-i18n="targetCfg">Target Config</div>
           <div class="item-sub">/vendor/etc/wifi/WCNSS_qcom_cfg.ini</div>
         </div>
@@ -409,7 +488,7 @@
     </div>
 
     <div class="action-row">
-      <button class="pill-btn danger" data-lockable data-i18n="resetBtn" onclick="setCountry('ID')">Reset Country Code to Default (ID)</button>
+      <button class="pill-btn danger" data-lockable data-i18n="resetBtn" onclick="setCountry('DISABLED')">Reset Country Code to Default (Auto)</button>
     </div>
   </section>
 
@@ -424,6 +503,10 @@
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
       <span data-i18n="tabRegion">Region</span>
     </button>
+    <button class="nav-btn" onclick="switchTab('logs', this)">
+      <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+      <span data-i18n="tabLogs">Logs</span>
+    </button>
     <button class="nav-btn" onclick="switchTab('options', this)">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></span>
       <span data-i18n="tabOptions">Options</span>
@@ -432,14 +515,16 @@
 
 <script>
 const MODDIR = "/data/adb/modules/sweet_5ghz_unlock";
+const LOGFILE = MODDIR + "/exec.log";
 const PATH_EXPORT = 'export PATH="/system/bin:/system/xbin:/vendor/bin:/vendor/bin/hw:/data/adb/ksu/bin:$PATH"; ';
-const VALID_CC = new Set(["US", "SG", "JP", "GB", "ID"]);
+const VALID_CC = new Set(["US", "SG", "JP", "GB", "ID", "DISABLED"]);
 const $ = (id) => document.getElementById(id);
 
-let appVer = "1.0.3 (103)";
+let appVer = "1.0.4 (104)";
 let currentLang = "en";
 let toastTimer = null;
 let isBusy = false;
+let lastLogsRaw = "";
 
 const I18N = {
   en: {
@@ -457,11 +542,15 @@ const I18N = {
     unlockDone: "5GHz Unlocked & Connected",
     tabHome: "Home",
     tabRegion: "Region",
+    tabLogs: "Logs",
     tabOptions: "Options",
     ccOverride: "Country Code Override",
     bootRuntime: "Boot & Runtime Status",
     restartWifi: "Restart Wi-Fi",
     refreshStatus: "Refresh Status",
+    logsEmpty: "No execution logs yet.",
+    toastLogsRefreshed: "Logs refreshed",
+    toastLogsCleared: "Logs cleared",
     appearance: "Appearance",
     language: "Language",
     languageSub: "Select the interface language",
@@ -473,13 +562,14 @@ const I18N = {
     modInfo: "Module Info",
     modVer: () => "Version " + appVer,
     author: "Author",
+    repo: "Repository",
     targetCfg: "Target Config",
-    resetBtn: "Reset Country Code to Default (ID)",
+    resetBtn: "Reset Country Code to Default (Auto)",
     noteSaved: (cc) => "Saved: " + cc + " (applied automatically on boot).",
-    noteDefault: "Default mode (ID / no override).",
+    noteDefault: "Default mode (Auto / no override).",
     noteErr: (e) => "Root shell error: " + e,
     toastRefreshed: "Status refreshed",
-    toastApplying: (cc) => cc === "ID" ? "Resetting to ID & restarting Wi-Fi..." : "Applying " + cc + " & restarting Wi-Fi...",
+    toastApplying: (cc) => (cc === "ID" || cc === "DISABLED") ? "Resetting to default & restarting Wi-Fi..." : "Applying " + cc + " & restarting Wi-Fi...",
     toastRestart: "Restarting Wi-Fi..."
   },
   id: {
@@ -497,11 +587,15 @@ const I18N = {
     unlockDone: "5GHz Aktif & Tersambung",
     tabHome: "Beranda",
     tabRegion: "Wilayah",
+    tabLogs: "Log",
     tabOptions: "Opsi",
     ccOverride: "Override Kode Negara",
     bootRuntime: "Status Boot & Runtime",
     restartWifi: "Restart Wi-Fi",
     refreshStatus: "Muat Ulang Status",
+    logsEmpty: "Belum ada log eksekusi.",
+    toastLogsRefreshed: "Log diperbarui",
+    toastLogsCleared: "Log dihapus",
     appearance: "Tampilan",
     language: "Bahasa",
     languageSub: "Pilih bahasa antarmuka",
@@ -513,13 +607,14 @@ const I18N = {
     modInfo: "Info Modul",
     modVer: () => "Versi " + appVer,
     author: "Pembuat",
+    repo: "Repositori",
     targetCfg: "Target Konfigurasi",
-    resetBtn: "Reset Kode Negara ke Default (ID)",
+    resetBtn: "Reset Kode Negara ke Default (Auto)",
     noteSaved: (cc) => "Tersimpan: " + cc + " (otomatis diterapkan saat boot).",
-    noteDefault: "Mode default (ID / tanpa override).",
+    noteDefault: "Mode default (Auto / tanpa override).",
     noteErr: (e) => "Error root shell: " + e,
     toastRefreshed: "Status diperbarui",
-    toastApplying: (cc) => cc === "ID" ? "Mereset ke ID & me-restart Wi-Fi..." : "Menerapkan " + cc + " & me-restart Wi-Fi...",
+    toastApplying: (cc) => (cc === "ID" || cc === "DISABLED") ? "Mereset ke default & me-restart Wi-Fi..." : "Menerapkan " + cc + " & me-restart Wi-Fi...",
     toastRestart: "Me-restart Wi-Fi..."
   }
 };
@@ -538,6 +633,7 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach(el => {
     el.textContent = t(el.getAttribute("data-i18n"));
   });
+  renderLogs(lastLogsRaw);
 }
 
 function setLang(val) {
@@ -580,6 +676,7 @@ function switchTab(id, btn) {
   document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
   $("tab-" + id).classList.add("active");
   btn.classList.add("active");
+  if (id === "logs") refreshLogs(false);
 }
 
 function setBusy(busy) {
@@ -774,6 +871,132 @@ function getSection(text, startTag, endTag) {
   return (e === -1 ? text.slice(from) : text.slice(from, e)).trim();
 }
 
+function makeChevron() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("class", "log-chev");
+  const poly = document.createElementNS(ns, "polyline");
+  poly.setAttribute("points", "6 9 12 15 18 9");
+  svg.appendChild(poly);
+  return svg;
+}
+
+function renderLogs(rawText) {
+  lastLogsRaw = rawText || "";
+  const list = $("logList");
+  if (!list) return;
+  list.textContent = "";
+
+  const lines = lastLogsRaw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  if (!lines.length) {
+    const empty = document.createElement("div");
+    empty.className = "log-empty";
+    empty.textContent = t("logsEmpty");
+    list.appendChild(empty);
+    return;
+  }
+
+  for (let i = lines.length - 1; i >= 0; i--) {
+    const parts = lines[i].split(" | ");
+    const row = document.createElement("div");
+    row.className = "log-item";
+
+    if (parts.length >= 4) {
+      const ts = parts[0];
+      const src = parts[1];
+      const action = parts[2];
+      const status = parts[3];
+      const detail = parts[4] || "";
+      const rawTrace = parts.length >= 6 ? parts.slice(5).join(" | ").replace(/\\n/g, "\n").trim() : "";
+
+      const head = document.createElement("div");
+      head.className = "log-head";
+
+      const actEl = document.createElement("div");
+      actEl.className = "log-action";
+      actEl.textContent = action;
+
+      const badges = document.createElement("div");
+      badges.className = "log-badges";
+
+      const srcBadge = document.createElement("span");
+      srcBadge.className = "badge badge-src";
+      srcBadge.textContent = src;
+
+      const stBadge = document.createElement("span");
+      stBadge.className = "badge " + (status === "ERR" ? "badge-err" : "badge-ok");
+      stBadge.textContent = status;
+
+      badges.appendChild(srcBadge);
+      badges.appendChild(stBadge);
+      if (rawTrace) badges.appendChild(makeChevron());
+
+      head.appendChild(actEl);
+      head.appendChild(badges);
+      row.appendChild(head);
+
+      if (detail) {
+        const detEl = document.createElement("div");
+        detEl.className = "log-detail";
+        detEl.textContent = detail;
+        row.appendChild(detEl);
+      }
+
+      const timeEl = document.createElement("div");
+      timeEl.className = "log-time";
+      timeEl.textContent = ts;
+      row.appendChild(timeEl);
+
+      if (rawTrace) {
+        row.classList.add("expandable");
+        const pre = document.createElement("pre");
+        pre.className = "log-raw";
+        pre.textContent = rawTrace;
+        row.appendChild(pre);
+        row.addEventListener("click", () => row.classList.toggle("expanded"));
+      }
+    } else {
+      const detEl = document.createElement("div");
+      detEl.className = "log-detail";
+      detEl.textContent = lines[i];
+      row.appendChild(detEl);
+    }
+
+    list.appendChild(row);
+  }
+}
+
+async function refreshLogs(showMsg = false) {
+  const btn = $("logRefBtn");
+  if (btn && showMsg) {
+    btn.classList.remove("spin-once");
+    void btn.offsetWidth;
+    btn.classList.add("spin-once");
+  }
+  const res = await execB64("tail -n 100 " + LOGFILE + " || true");
+  if (res.errno === 0 || res.stdout) {
+    renderLogs(res.stdout);
+    if (showMsg) showToast(t("toastLogsRefreshed"));
+  }
+}
+
+async function clearLogs() {
+  if (isBusy) return;
+  const res = await rawExec(PATH_EXPORT + ": > " + LOGFILE);
+  if (res.errno !== 0) {
+    showToast(tf("noteErr")(res.stderr || "command failed"));
+    return;
+  }
+  renderLogs("");
+  showToast(t("toastLogsCleared"));
+}
+
 async function refreshAll() {
   const cmd = [
     "echo '===IW_LINK==='",
@@ -791,7 +1014,9 @@ async function refreshAll() {
     "echo '===CONF==='",
     "cat " + MODDIR + "/country.conf || echo US",
     "echo '===PROP==='",
-    "grep -E '^(version|versionCode)=' " + MODDIR + "/module.prop || true"
+    "grep -E '^(version|versionCode)=' " + MODDIR + "/module.prop || true",
+    "echo '===LOGS==='",
+    "tail -n 100 " + LOGFILE + " || true"
   ].join("; ");
 
   const res = await execB64(cmd);
@@ -807,9 +1032,11 @@ async function refreshAll() {
   const iwReg = getSection(out, "===IW_REG===", "===CMD_CC===");
   const cmdCc = getSection(out, "===CMD_CC===", "===CONF===");
   const confPart = getSection(out, "===CONF===", "===PROP===") || "US";
-  const propPart = getSection(out, "===PROP===", null);
+  const propPart = getSection(out, "===PROP===", "===LOGS===");
+  const logsPart = getSection(out, "===LOGS===", null);
 
   if (propPart) parseVersion(propPart);
+  renderLogs(logsPart);
 
   let connected = false;
   if (iwLink.includes("SSID:")) {
@@ -833,9 +1060,9 @@ async function refreshAll() {
   parseReg(iwReg, cmdCc);
 
   const rawSaved = confPart.trim().toUpperCase();
-  const saved = rawSaved === "DISABLED" ? "ID" : (VALID_CC.has(rawSaved) ? rawSaved : "US");
+  const saved = VALID_CC.has(rawSaved) ? rawSaved : "US";
   highlightCC(saved);
-  $("ccNote").textContent = saved === "ID" ? t("noteDefault") : tf("noteSaved")(saved);
+  $("ccNote").textContent = (saved === "ID" || saved === "DISABLED") ? t("noteDefault") : tf("noteSaved")(saved);
   return connected;
 }
 
@@ -872,13 +1099,53 @@ async function runWifiAction(cmd, doneMsg) {
   return true;
 }
 
-function buildWifiCmd(cc) {
-  const off = "(cmd wifi set-wifi-enabled disabled || svc wifi disable)";
-  const on = "(cmd wifi set-wifi-enabled enabled || svc wifi enable)";
-  const core = cc === "ID"
-    ? "cmd wifi force-country-code disabled; " + off + "; sleep 2; " + on
-    : off + "; sleep 2; cmd wifi force-country-code enabled " + cc + "; " + on + "; sleep 2; cmd wifi force-country-code enabled " + cc + "; wpa_cli -i wlan0 driver COUNTRY " + cc;
-  return "printf '" + cc + "\\n' > " + MODDIR + "/country.conf && (" + core + ") >/dev/null 2>&1 &";
+function traceStep(label, cmd, errMsg) {
+  return "printf '$ %s\\n' '" + label + "' >> \"$TRACE\"; OUT=$(" + cmd + " 2>&1); RC=$?; [ -n \"$OUT\" ] && printf '%s\\n' \"$OUT\" >> \"$TRACE\"" + (errMsg ? "; [ $RC -ne 0 ] && ERR=\"${ERR:+$ERR; }" + errMsg + "\"" : "");
+}
+
+function buildLogTail(actionLabel, detailExpr) {
+  return [
+    "TS=$(date '+%Y-%m-%d %H:%M:%S')",
+    "ST='OK'",
+    "DETAIL=" + detailExpr,
+    "[ -n \"$ERR\" ] && ST='ERR' && DETAIL=\"$ERR ($DETAIL)\"",
+    "RAW=$(awk '{gsub(/ \\| /, \" / \"); gsub(/\\r/, \"\"); printf \"%s%s\", (NR>1?\"\\\\n\":\"\"), $0}' \"$TRACE\" 2>/dev/null)",
+    "rm -f \"$TRACE\"",
+    "printf '%s | WEBUI | " + actionLabel + " | %s | %s | %s\\n' \"$TS\" \"$ST\" \"$DETAIL\" \"$RAW\" >> " + LOGFILE,
+    "tail -n 200 " + LOGFILE + " > " + LOGFILE + ".tmp 2>/dev/null && mv " + LOGFILE + ".tmp " + LOGFILE
+  ].join("; ");
+}
+
+function buildWifiCmd(cc, actionLabel) {
+  const off = "cmd wifi set-wifi-enabled disabled || svc wifi disable";
+  const on = "cmd wifi set-wifi-enabled enabled || svc wifi enable";
+  const regRead = "REG=$(iw reg get 2>/dev/null | awk '/phy#0/{f=1} f&&/country/{sub(/:/,\"\",$2);print $2;exit} /country/&&!g{sub(/:/,\"\",$2);g=$2} END{if(!f&&g)print g}'); [ -z \"$REG\" ] || [ \"$REG\" = '00' ] && REG=$(cmd wifi get-country-code 2>/dev/null | awk '{for(i=1;i<=NF;i++)if($i~/^[A-Z][A-Z]$/){print $i;exit}}')";
+  const init = "TRACE=" + MODDIR + "/.trace.$$; ERR=''; printf '$ printf %s > " + MODDIR + "/country.conf\\n' '" + cc + "' > \"$TRACE\"";
+  const steps = (cc === "ID" || cc === "DISABLED")
+    ? [
+        init,
+        traceStep("cmd wifi force-country-code disabled", "cmd wifi force-country-code disabled", "force-country-code disable failed"),
+        traceStep(off, off, "wifi disable failed"),
+        "sleep 2",
+        traceStep(on, on, "wifi enable failed"),
+        "sleep 1",
+        regRead,
+        "printf 'result: reg=%s\\n' \"${REG:-unknown}\" >> \"$TRACE\""
+      ]
+    : [
+        init,
+        traceStep(off, off, "wifi disable failed"),
+        "sleep 2",
+        traceStep("cmd wifi force-country-code enabled " + cc, "cmd wifi force-country-code enabled " + cc, "force-country-code failed"),
+        traceStep(on, on, "wifi enable failed"),
+        "sleep 2",
+        traceStep("cmd wifi force-country-code enabled " + cc, "cmd wifi force-country-code enabled " + cc, ""),
+        traceStep("wpa_cli -i wlan0 driver COUNTRY " + cc, "wpa_cli -i wlan0 driver COUNTRY " + cc, ""),
+        regRead,
+        "printf 'result: reg=%s\\n' \"${REG:-unknown}\" >> \"$TRACE\""
+      ];
+  const logCmd = buildLogTail(actionLabel, "\"country.conf=" + cc + ", reg=${REG:-unknown}\"");
+  return "printf '" + cc + "\\n' > " + MODDIR + "/country.conf && (" + steps.join("; ") + "; " + logCmd + ") >/dev/null 2>&1 &";
 }
 
 async function unlock5GHz() {
@@ -890,7 +1157,7 @@ async function unlock5GHz() {
   lbl.textContent = t("unlockBusy");
   showToast(t("unlockBusy"));
   try {
-    await runWifiAction(buildWifiCmd("US"), t("unlockDone"));
+    await runWifiAction(buildWifiCmd("US", "Unlock 5GHz (US)"), t("unlockDone"));
   } finally {
     btn.classList.remove("loading");
     lbl.textContent = t("unlockBtn");
@@ -903,8 +1170,9 @@ async function setCountry(cc) {
   setBusy(true);
   highlightCC(cc);
   showToast(tf("toastApplying")(cc));
+  const label = cc === "DISABLED" ? "Reset Region (Auto)" : (cc === "ID" ? "Reset Region (ID)" : "Set Region (" + cc + ")");
   try {
-    await runWifiAction(buildWifiCmd(cc), t("toastRefreshed"));
+    await runWifiAction(buildWifiCmd(cc, label), t("toastRefreshed"));
   } finally {
     setBusy(false);
   }
@@ -915,10 +1183,28 @@ async function toggleWifi() {
   setBusy(true);
   showToast(t("toastRestart"));
   try {
-    const cmd = "((cmd wifi set-wifi-enabled disabled || svc wifi disable); sleep 2; (cmd wifi set-wifi-enabled enabled || svc wifi enable)) >/dev/null 2>&1 &";
+    const off = "cmd wifi set-wifi-enabled disabled || svc wifi disable";
+    const on = "cmd wifi set-wifi-enabled enabled || svc wifi enable";
+    const steps = [
+      "TRACE=" + MODDIR + "/.trace.$$; ERR=''; : > \"$TRACE\"",
+      traceStep(off, off, "wifi disable failed"),
+      "sleep 2",
+      traceStep(on, on, "wifi enable failed")
+    ];
+    const logCmd = buildLogTail("Restart Wi-Fi", "\"Wi-Fi restarted\"");
+    const cmd = "(" + steps.join("; ") + "; " + logCmd + ") >/dev/null 2>&1 &";
     await runWifiAction(cmd, t("toastRefreshed"));
   } finally {
     setBusy(false);
+  }
+}
+
+async function openRepo(e) {
+  if (e) e.preventDefault();
+  const url = "https://github.com/Elcapitanoe/5ghz-unlocker";
+  const res = await rawExec(PATH_EXPORT + 'am start -a android.intent.action.VIEW -d "' + url + '" >/dev/null 2>&1');
+  if (res.errno !== 0) {
+    window.open(url, "_blank", "noopener");
   }
 }
 
