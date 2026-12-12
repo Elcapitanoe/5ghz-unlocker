@@ -137,11 +137,15 @@
   }
   .speed-line {
     display: flex;
-    justify-content: space-between;
-    gap: 8px;
+    justify-content: flex-start;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
     margin-top: 3px;
     font-size: 13px;
     color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
   .speed-val { color: var(--text); font-weight: 500; }
   .cc-list {
@@ -254,7 +258,6 @@
 </head>
 <body>
 
-  <!-- TAB 1: HOME -->
   <section id="tab-home" class="tab active">
     <div class="top-bar">
       <div class="page-title">5GHz Unlocker</div>
@@ -304,8 +307,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         <div class="item-body">
           <div class="item-title" data-i18n="linkSpeed">Link Speed</div>
-          <div class="speed-line"><span>RX</span><span class="speed-val" id="rxSpeed">-</span></div>
-          <div class="speed-line"><span>TX</span><span class="speed-val" id="txSpeed">-</span></div>
+          <div class="speed-line"><span>RX:</span><span class="speed-val" id="rxSpeed">-</span></div>
+          <div class="speed-line"><span>TX:</span><span class="speed-val" id="txSpeed">-</span></div>
         </div>
       </div>
       <div class="item">
@@ -325,7 +328,6 @@
     </div>
   </section>
 
-  <!-- TAB 2: REGION -->
   <section id="tab-region" class="tab">
     <div class="top-bar">
       <div class="page-title" data-i18n="tabRegion">Region</div>
@@ -354,7 +356,6 @@
     </div>
   </section>
 
-  <!-- TAB 3: OPTIONS -->
   <section id="tab-options" class="tab">
     <div class="top-bar">
       <div class="page-title" data-i18n="tabOptions">Options</div>
@@ -431,10 +432,11 @@
 
 <script>
 const MODDIR = "/data/adb/modules/sweet_5ghz_unlock";
+const PATH_EXPORT = 'export PATH="/system/bin:/system/xbin:/vendor/bin:/vendor/bin/hw:/data/adb/ksu/bin:$PATH"; ';
 const VALID_CC = new Set(["US", "SG", "JP", "GB", "ID"]);
 const $ = (id) => document.getElementById(id);
 
-let appVer = "1.0.2 (102)";
+let appVer = "1.0.3 (103)";
 let currentLang = "en";
 let toastTimer = null;
 let isBusy = false;
@@ -630,7 +632,7 @@ function rawExec(cmd, timeoutMs = 4000) {
 }
 
 async function execB64(cmd) {
-  const res = await rawExec("(" + cmd + ") 2>/dev/null | base64 | tr -d '\\r\\n'");
+  const res = await rawExec("(" + PATH_EXPORT + cmd + ") 2>/dev/null | base64 | tr -d '\\r\\n'");
   if (res.errno !== 0 || !res.stdout) return res;
   try {
     const bin = atob(res.stdout.trim());
@@ -652,7 +654,7 @@ function freqToChan(mhz) {
 
 function formatRate(raw) {
   if (!raw || raw === "-") return "-";
-  const mb = raw.match(/([0-9.]+)\s*MBit\/s/i);
+  const mb = raw.match(/([0-9.]+)\s*(?:MBit\/s|Mbps)/i);
   const mcs = raw.match(/VHT-MCS\s*(\d+)/i) || raw.match(/MCS\s*(\d+)/i);
   const bw = raw.match(/(\d+MHz)/i);
   const nss = raw.match(/VHT-NSS\s*(\d+)/i);
@@ -664,28 +666,86 @@ function formatRate(raw) {
   return parts.length ? parts.join(" · ") : raw;
 }
 
-function parseLink(out) {
+function applyWifiFields(ssid, f, rx, tx, sig) {
+  const ch = freqToChan(f);
+  $("bStatus").textContent = t("active");
+  $("ssid").textContent = ssid;
+  $("freq").textContent = f && f !== "-" ? (f + " MHz" + (ch ? " (" + ch + ")" : "")) : "-";
+  $("rxSpeed").textContent = formatRate(rx);
+  $("txSpeed").textContent = formatRate(tx);
+  $("sig").textContent = sig || "-";
+}
+
+function parseIwLink(out) {
   const get = (re) => {
     const m = out.match(re);
     return m ? m[1].trim() : "-";
   };
   const ssid = get(/SSID:\s*(.+)/);
-  const f = get(/freq:\s*([0-9.]+)/);
-  const ch = freqToChan(f);
-
-  $("bStatus").textContent = ssid !== "-" ? t("active") : t("disconnected");
-  $("ssid").textContent = ssid;
-  $("freq").textContent = f !== "-" ? (f + " MHz" + (ch ? " (" + ch + ")" : "")) : "-";
-  $("rxSpeed").textContent = formatRate(get(/rx bitrate:\s*([^\n]+)/));
-  $("txSpeed").textContent = formatRate(get(/tx bitrate:\s*([^\n]+)/));
-  $("sig").textContent = get(/signal:\s*([^\n]+)/);
-  return ssid !== "-";
+  if (ssid === "-") return false;
+  applyWifiFields(
+    ssid,
+    get(/freq:\s*([0-9.]+)/),
+    get(/rx bitrate:\s*([^\n]+)/),
+    get(/tx bitrate:\s*([^\n]+)/),
+    get(/signal:\s*([^\n]+)/)
+  );
+  return true;
 }
 
-function parseReg(out) {
-  const phyPart = out.split(/phy#0[^\n]*\n/)[1] || out;
-  const cm = phyPart.match(/country\s+([A-Z0-9]{2})/);
-  $("reg").textContent = cm ? cm[1] : "-";
+function parseCmdStatus(out) {
+  const qm = out.match(/WifiInfo:[^\n]*SSID:\s*"([^"]+)"/) || out.match(/Wifi is connected to "([^"]+)"/);
+  const um = !qm ? out.match(/WifiInfo:[^\n]*SSID:\s*([^,\n]+)/) : null;
+  let ssid = qm ? qm[1].trim() : (um ? um[1].trim() : "");
+  if (!ssid || ssid === "<unknown ssid>" || ssid === '""') return false;
+
+  const fm = out.match(/Frequency:\s*([0-9]+)\s*MHz/i);
+  const rxm = out.match(/Rx Link speed:\s*([0-9.]+)\s*Mbps/i) || out.match(/Link speed:\s*([0-9.]+)\s*Mbps/i);
+  const txm = out.match(/Tx Link speed:\s*([0-9.]+)\s*Mbps/i) || out.match(/Link speed:\s*([0-9.]+)\s*Mbps/i);
+  const rssi = out.match(/RSSI:\s*(-?[0-9]+)/i);
+
+  applyWifiFields(
+    ssid,
+    fm ? fm[1] : "-",
+    rxm ? rxm[1] + " Mbps" : "-",
+    txm ? txm[1] + " Mbps" : "-",
+    rssi ? rssi[1] + " dBm" : "-"
+  );
+  return true;
+}
+
+function parseWpaStatus(out) {
+  if (!/wpa_state=COMPLETED/i.test(out)) return false;
+  const sm = out.match(/^ssid=(.+)$/m);
+  if (!sm || !sm[1].trim()) return false;
+
+  const fm = out.match(/^freq=([0-9]+)/m) || out.match(/^FREQUENCY=([0-9]+)/m);
+  const sp = out.match(/^LINKSPEED=([0-9.]+)/m);
+  const rssi = out.match(/^RSSI=(-?[0-9]+)/m);
+  const spd = sp ? sp[1] + " Mbps" : "-";
+
+  applyWifiFields(
+    sm[1].trim(),
+    fm ? fm[1] : "-",
+    spd,
+    spd,
+    rssi ? rssi[1] + " dBm" : "-"
+  );
+  return true;
+}
+
+function parseReg(iwRegOut, cmdCcOut) {
+  let code = "";
+  if (iwRegOut.trim()) {
+    const phyPart = iwRegOut.split(/phy#0[^\n]*\n/)[1] || iwRegOut;
+    const cm = phyPart.match(/country\s+([A-Z0-9]{2})/);
+    if (cm && cm[1] !== "00") code = cm[1];
+  }
+  if (!code && cmdCcOut.trim()) {
+    const m = cmdCcOut.match(/country code:\s*([A-Z]{2})/i) || cmdCcOut.match(/\b([A-Z]{2})\b/);
+    if (m) code = m[1].toUpperCase();
+  }
+  $("reg").textContent = code || "-";
 }
 
 function parseVersion(propOut) {
@@ -706,23 +766,62 @@ function highlightCC(cc) {
   });
 }
 
+function getSection(text, startTag, endTag) {
+  const s = text.indexOf(startTag);
+  if (s === -1) return "";
+  const from = s + startTag.length;
+  const e = endTag ? text.indexOf(endTag, from) : -1;
+  return (e === -1 ? text.slice(from) : text.slice(from, e)).trim();
+}
+
 async function refreshAll() {
-  const cmd = "iw dev wlan0 link; echo '===REG==='; iw reg get; echo '===CONF==='; cat " + MODDIR + "/country.conf || echo US; echo '===PROP==='; grep -E '^(version|versionCode)=' " + MODDIR + "/module.prop || true";
+  const cmd = [
+    "echo '===IW_LINK==='",
+    "iw dev wlan0 link || true",
+    "echo '===CMD_STATUS==='",
+    "cmd wifi status || true",
+    "echo '===WPA_STATUS==='",
+    "wpa_cli -i wlan0 status || true",
+    "wpa_cli -i wlan0 signal_poll || true",
+    "echo '===IW_REG==='",
+    "iw reg get || true",
+    "echo '===CMD_CC==='",
+    "cmd wifi get-country-code || true",
+    "wpa_cli -i wlan0 get country || true",
+    "echo '===CONF==='",
+    "cat " + MODDIR + "/country.conf || echo US",
+    "echo '===PROP==='",
+    "grep -E '^(version|versionCode)=' " + MODDIR + "/module.prop || true"
+  ].join("; ");
+
   const res = await execB64(cmd);
   if (res.errno !== 0 && !res.stdout) {
     $("ccNote").textContent = tf("noteErr")(res.stderr || "check WebUI permissions");
     return false;
   }
-  const [linkPart, rest1 = ""] = res.stdout.split("===REG===");
-  const [regPart, rest2 = ""] = rest1.split("===CONF===");
-  const [confPart = "US", propPart = ""] = rest2.split("===PROP===");
 
-  if (propPart.trim()) parseVersion(propPart);
+  const out = res.stdout;
+  const iwLink = getSection(out, "===IW_LINK===", "===CMD_STATUS===");
+  const cmdStatus = getSection(out, "===CMD_STATUS===", "===WPA_STATUS===");
+  const wpaStatus = getSection(out, "===WPA_STATUS===", "===IW_REG===");
+  const iwReg = getSection(out, "===IW_REG===", "===CMD_CC===");
+  const cmdCc = getSection(out, "===CMD_CC===", "===CONF===");
+  const confPart = getSection(out, "===CONF===", "===PROP===") || "US";
+  const propPart = getSection(out, "===PROP===", null);
+
+  if (propPart) parseVersion(propPart);
 
   let connected = false;
-  if (linkPart.includes("SSID:")) {
-    connected = parseLink(linkPart);
-  } else {
+  if (iwLink.includes("SSID:")) {
+    connected = parseIwLink(iwLink);
+  } else if (cmdStatus) {
+    connected = parseCmdStatus(cmdStatus);
+  }
+  if (!connected && wpaStatus) {
+    connected = parseWpaStatus(wpaStatus);
+  }
+
+  if (!connected) {
     $("bStatus").textContent = t("disconnected");
     $("ssid").textContent = t("disconnected");
     $("freq").textContent = "-";
@@ -730,7 +829,8 @@ async function refreshAll() {
     $("txSpeed").textContent = "-";
     $("sig").textContent = "-";
   }
-  if (regPart.trim()) parseReg(regPart);
+
+  parseReg(iwReg, cmdCc);
 
   const rawSaved = confPart.trim().toUpperCase();
   const saved = rawSaved === "DISABLED" ? "ID" : (VALID_CC.has(rawSaved) ? rawSaved : "US");
@@ -763,7 +863,7 @@ async function waitReconnectAndRefresh(doneMsg) {
 }
 
 async function runWifiAction(cmd, doneMsg) {
-  const res = await rawExec(cmd);
+  const res = await rawExec(PATH_EXPORT + cmd);
   if (res.errno !== 0) {
     showToast(tf("noteErr")(res.stderr || "command failed"));
     return false;
@@ -773,9 +873,11 @@ async function runWifiAction(cmd, doneMsg) {
 }
 
 function buildWifiCmd(cc) {
+  const off = "(cmd wifi set-wifi-enabled disabled || svc wifi disable)";
+  const on = "(cmd wifi set-wifi-enabled enabled || svc wifi enable)";
   const core = cc === "ID"
-    ? "cmd wifi force-country-code disabled; svc wifi disable; sleep 2; svc wifi enable"
-    : "svc wifi disable; sleep 2; cmd wifi force-country-code enabled " + cc + "; svc wifi enable";
+    ? "cmd wifi force-country-code disabled; " + off + "; sleep 2; " + on
+    : off + "; sleep 2; cmd wifi force-country-code enabled " + cc + "; " + on + "; sleep 2; cmd wifi force-country-code enabled " + cc + "; wpa_cli -i wlan0 driver COUNTRY " + cc;
   return "printf '" + cc + "\\n' > " + MODDIR + "/country.conf && (" + core + ") >/dev/null 2>&1 &";
 }
 
@@ -813,7 +915,8 @@ async function toggleWifi() {
   setBusy(true);
   showToast(t("toastRestart"));
   try {
-    await runWifiAction("(svc wifi disable; sleep 2; svc wifi enable) >/dev/null 2>&1 &", t("toastRefreshed"));
+    const cmd = "((cmd wifi set-wifi-enabled disabled || svc wifi disable); sleep 2; (cmd wifi set-wifi-enabled enabled || svc wifi enable)) >/dev/null 2>&1 &";
+    await runWifiAction(cmd, t("toastRefreshed"));
   } finally {
     setBusy(false);
   }
