@@ -1,3 +1,8 @@
+## v1.0.3 (103)
+- Fixed `action.sh` CLI execution by exporting Android `system`/`vendor` paths, using `cmd wifi set-wifi-enabled` with `svc wifi` fallback, applying `force-country-code` and `wpa_cli` in the right sequence, and removing silent output suppression on errors.
+- Fixed KernelSU WebUI (`webroot/index.html`) showing `Disconnected` and blank Wi-Fi fields when `iw` is unavailable by adding `cmd wifi status`, `cmd wifi get-country-code`, and `wpa_cli` fallbacks.
+- Left-aligned WebUI Link Speed rows as `RX:` and `TX:`.
+
 ## v1.0.2 (102)
 - Added `updateJson` support for automatic in-app updates in KernelSU, APatch, and Magisk.
 - Added `customize.sh` to preserve saved `country.conf` across module upgrades and enforce proper script permissions.
