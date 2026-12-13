@@ -2,11 +2,31 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="/internal/insets.css">
+<link rel="stylesheet" href="/internal/colors.css">
 <title>5GHz Unlocker</title>
 <style>
   :root {
+    --bg: var(--background, #0f1113);
+    --surface: var(--surfaceContainer, #191c1f);
+    --surface-2: var(--surfaceContainerHigh, #22262a);
+    --banner: var(--secondaryContainer, #2c3d43);
+    --banner-text: var(--onSecondaryContainer, #dce8ec);
+    --pill: var(--primaryContainer, #32464d);
+    --pill-text: var(--onPrimaryContainer, #cde2e8);
+    --text: var(--onSurface, #e3e5e8);
+    --muted: var(--onSurfaceVariant, #9aa0a6);
+    --divider: var(--outlineVariant, #262a2f);
+    --danger: var(--error, #e5989b);
+    --danger-text: var(--onError, #3b1214);
+    --nav-bg: var(--surfaceContainer, #16181b);
+    --snack-bg: var(--inverseSurface, #e3e5e8);
+    --snack-text: var(--inverseOnSurface, #111418);
+    --inset-top: var(--window-inset-top, env(safe-area-inset-top, 0px));
+    --inset-bottom: var(--window-inset-bottom, env(safe-area-inset-bottom, 0px));
+  }
+  [data-theme="dark"] {
     --bg: #0f1113;
     --surface: #191c1f;
     --surface-2: #22262a;
@@ -22,8 +42,6 @@
     --nav-bg: #16181b;
     --snack-bg: #e3e5e8;
     --snack-text: #111418;
-    --inset-top: var(--window-inset-top, env(safe-area-inset-top, 0px));
-    --inset-bottom: var(--window-inset-bottom, env(safe-area-inset-bottom, 0px));
   }
   [data-theme="light"] {
     --bg: #f4f6f8;
@@ -36,25 +54,29 @@
     --text: #191c1e;
     --muted: #5e656c;
     --divider: #e4e7eb;
+    --danger: #ba1a1a;
+    --danger-text: #ffffff;
     --nav-bg: #ffffff;
     --snack-bg: #22262a;
     --snack-text: #f4f6f8;
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: #f4f6f8;
-      --surface: #ffffff;
-      --surface-2: #eef1f4;
-      --banner: #d3e4ea;
-      --banner-text: #102a32;
-      --pill: #bfe0ea;
-      --pill-text: #0f303a;
-      --text: #191c1e;
-      --muted: #5e656c;
-      --divider: #e4e7eb;
-      --nav-bg: #ffffff;
-      --snack-bg: #22262a;
-      --snack-text: #f4f6f8;
+      --bg: var(--background, #f4f6f8);
+      --surface: var(--surfaceContainer, #ffffff);
+      --surface-2: var(--surfaceContainerHigh, #eef1f4);
+      --banner: var(--secondaryContainer, #d3e4ea);
+      --banner-text: var(--onSecondaryContainer, #102a32);
+      --pill: var(--primaryContainer, #bfe0ea);
+      --pill-text: var(--onPrimaryContainer, #0f303a);
+      --text: var(--onSurface, #191c1e);
+      --muted: var(--onSurfaceVariant, #5e656c);
+      --divider: var(--outlineVariant, #e4e7eb);
+      --danger: var(--error, #ba1a1a);
+      --danger-text: var(--onError, #ffffff);
+      --nav-bg: var(--surfaceContainer, #ffffff);
+      --snack-bg: var(--inverseSurface, #22262a);
+      --snack-text: var(--inverseOnSurface, #f4f6f8);
     }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -62,7 +84,7 @@
     font-family: system-ui, -apple-system, Roboto, sans-serif;
     background: var(--bg);
     color: var(--text);
-    max-width: 600px;
+    max-width: 640px;
     margin: 0 auto;
     padding: calc(18px + var(--inset-top)) 16px calc(92px + var(--inset-bottom));
     font-size: 14px;
@@ -265,7 +287,7 @@
     position: fixed;
     left: 50%;
     width: calc(100% - 32px);
-    max-width: 568px;
+    max-width: 608px;
     bottom: calc(78px + var(--inset-bottom));
     background: var(--snack-bg);
     color: var(--snack-text);
@@ -316,7 +338,7 @@
   <section id="tab-home" class="tab active">
     <div class="top-bar">
       <div class="page-title">5GHz Unlocker</div>
-      <button class="icon-btn" id="refBtn" onclick="manualRefresh()" aria-label="Refresh">
+      <button type="button" class="icon-btn" id="refBtn" aria-label="Refresh">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
       </button>
     </div>
@@ -325,7 +347,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
       <div>
         <div class="banner-title" id="bStatus">Active</div>
-        <div class="banner-sub" data-i18n="bannerVer"></div>
+        <div class="banner-sub" id="bSub">5 GHz 80 MHz · US</div>
       </div>
     </div>
 
@@ -376,7 +398,7 @@
     </div>
 
     <div class="action-row">
-      <button class="pill-btn full" id="unlockBtn" data-lockable onclick="unlock5GHz()">
+      <button type="button" class="pill-btn full" id="unlockBtn" data-lockable>
         <span class="btn-spinner"></span>
         <span id="unlockLabel" data-i18n="unlockBtn">Unlock 5GHz</span>
       </button>
@@ -388,26 +410,26 @@
       <div class="page-title" data-i18n="tabRegion">Region</div>
     </div>
 
-    <div class="sec-label" data-i18n="ccOverride">Country Code Override</div>
+    <div class="sec-label" data-i18n="ccOverride">Regulatory Region</div>
     <div class="group">
       <div class="cc-list" id="ccGrid">
-        <button class="cc-btn" data-cc="US" data-lockable onclick="setCountry('US')">US</button>
-        <button class="cc-btn" data-cc="SG" data-lockable onclick="setCountry('SG')">SG</button>
-        <button class="cc-btn" data-cc="JP" data-lockable onclick="setCountry('JP')">JP</button>
-        <button class="cc-btn" data-cc="GB" data-lockable onclick="setCountry('GB')">GB</button>
-        <button class="cc-btn" data-cc="ID" data-lockable onclick="setCountry('ID')">ID</button>
+        <button type="button" class="cc-btn" data-cc="US" data-lockable>US</button>
+        <button type="button" class="cc-btn" data-cc="SG" data-lockable>SG</button>
+        <button type="button" class="cc-btn" data-cc="JP" data-lockable>JP</button>
+        <button type="button" class="cc-btn" data-cc="GB" data-lockable>GB</button>
+        <button type="button" class="cc-btn" data-cc="ID" data-lockable>ID</button>
       </div>
       <div class="item">
         <div class="item-body">
-          <div class="item-title" data-i18n="bootRuntime">Boot &amp; Runtime Status</div>
+          <div class="item-title" data-i18n="bootRuntime">Saved Preference</div>
           <div class="item-sub" id="ccNote">...</div>
         </div>
       </div>
     </div>
 
     <div class="action-row">
-      <button class="pill-btn" data-lockable data-i18n="restartWifi" onclick="toggleWifi()">Restart Wi-Fi</button>
-      <button class="pill-btn" data-i18n="refreshStatus" onclick="manualRefresh()">Refresh Status</button>
+      <button type="button" class="pill-btn" id="restartBtn" data-lockable data-i18n="restartWifi">Restart Wi-Fi</button>
+      <button type="button" class="pill-btn" id="regionRefBtn" data-i18n="refreshStatus">Refresh Status</button>
     </div>
   </section>
 
@@ -415,17 +437,17 @@
     <div class="top-bar">
       <div class="page-title" data-i18n="tabLogs">Logs</div>
       <div class="top-actions">
-        <button class="icon-btn" id="logRefBtn" onclick="refreshLogs(true)" aria-label="Refresh Logs">
+        <button type="button" class="icon-btn" id="logRefBtn" aria-label="Refresh Logs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
-        <button class="icon-btn" id="logClearBtn" data-lockable onclick="clearLogs()" aria-label="Clear Logs">
+        <button type="button" class="icon-btn" id="logClearBtn" data-lockable aria-label="Clear Logs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
       </div>
     </div>
 
     <div class="group" id="logList">
-      <div class="log-empty" data-i18n="logsEmpty">No execution logs yet.</div>
+      <div class="log-empty" data-i18n="logsEmpty">No logs yet.</div>
     </div>
   </section>
 
@@ -439,9 +461,8 @@
       <div class="item">
         <div class="item-body">
           <div class="item-title" data-i18n="language">Language</div>
-          <div class="item-sub" data-i18n="languageSub">Select the interface language</div>
         </div>
-        <select id="langSel" onchange="setLang(this.value)">
+        <select id="langSel" aria-label="Language">
           <option value="en">English</option>
           <option value="id">Indonesia</option>
         </select>
@@ -449,9 +470,8 @@
       <div class="item">
         <div class="item-body">
           <div class="item-title" data-i18n="theme">Theme</div>
-          <div class="item-sub" data-i18n="themeSub">Select your preferred theme</div>
         </div>
-        <select id="themeSel" onchange="setTheme(this.value)">
+        <select id="themeSel" aria-label="Theme">
           <option value="system" data-i18n="themeSys">System</option>
           <option value="dark" data-i18n="themeDark">Dark</option>
           <option value="light" data-i18n="themeLight">Light</option>
@@ -464,7 +484,7 @@
       <div class="item">
         <div class="item-body">
           <div class="item-title">5GHz Unlocker</div>
-          <div class="item-sub" data-i18n="modVer"></div>
+          <div class="item-sub" id="modVer" data-i18n="modVer">Version 1.0.4 (104)</div>
         </div>
       </div>
       <div class="item">
@@ -476,7 +496,7 @@
       <div class="item">
         <div class="item-body">
           <div class="item-title" data-i18n="repo">Repository</div>
-          <div class="item-sub"><a class="item-link" href="https://github.com/Elcapitanoe/5ghz-unlocker" onclick="openRepo(event)">https://github.com/Elcapitanoe/5ghz-unlocker</a></div>
+          <div class="item-sub"><a class="item-link" id="repoLink" href="https://github.com/Elcapitanoe/5ghz-unlocker">https://github.com/Elcapitanoe/5ghz-unlocker</a></div>
         </div>
       </div>
       <div class="item">
@@ -488,38 +508,39 @@
     </div>
 
     <div class="action-row">
-      <button class="pill-btn danger" data-lockable data-i18n="resetBtn" onclick="setCountry('DISABLED')">Reset Country Code to Default (Auto)</button>
+      <button type="button" class="pill-btn danger" id="resetBtn" data-lockable data-i18n="resetBtn">Reset to Stock (Auto)</button>
     </div>
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <nav class="nav">
-    <button class="nav-btn active" onclick="switchTab('home', this)">
+  <nav class="nav" id="navBar">
+    <button type="button" class="nav-btn active" data-tab="home">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
       <span data-i18n="tabHome">Home</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('region', this)">
+    <button type="button" class="nav-btn" data-tab="region">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
       <span data-i18n="tabRegion">Region</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('logs', this)">
+    <button type="button" class="nav-btn" data-tab="logs">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
       <span data-i18n="tabLogs">Logs</span>
     </button>
-    <button class="nav-btn" onclick="switchTab('options', this)">
+    <button type="button" class="nav-btn" data-tab="options">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></span>
       <span data-i18n="tabOptions">Options</span>
     </button>
   </nav>
 
 <script>
-const MODDIR = "/data/adb/modules/sweet_5ghz_unlock";
-const LOGFILE = MODDIR + "/exec.log";
 const PATH_EXPORT = 'export PATH="/system/bin:/system/xbin:/vendor/bin:/vendor/bin/hw:/data/adb/ksu/bin:$PATH"; ';
 const VALID_CC = new Set(["US", "SG", "JP", "GB", "ID", "DISABLED"]);
 const $ = (id) => document.getElementById(id);
 
+let MODDIR = "/data/adb/modules/sweet_5ghz_unlock";
+let LOGFILE = MODDIR + "/exec.log";
+let hasNativeVer = false;
 let appVer = "1.0.4 (104)";
 let currentLang = "en";
 let toastTimer = null;
@@ -530,7 +551,8 @@ const I18N = {
   en: {
     active: "Active",
     disconnected: "Disconnected",
-    bannerVer: () => "Version: " + appVer,
+    bannerStock: "Stock regulatory mode",
+    bannerRegion: (cc) => "5 GHz 80 MHz · " + cc,
     chipset: "Wi-Fi Chipset",
     regDomain: "Active Reg Domain (phy#0)",
     wifiNet: "Wi-Fi Network",
@@ -538,24 +560,22 @@ const I18N = {
     linkSpeed: "Link Speed",
     signal: "Signal Strength",
     unlockBtn: "Unlock 5GHz",
-    unlockBusy: "Applying & Reconnecting...",
-    unlockDone: "5GHz Unlocked & Connected",
+    unlockBusy: "Switching to US...",
+    unlockDone: "Connected on US region",
     tabHome: "Home",
     tabRegion: "Region",
     tabLogs: "Logs",
     tabOptions: "Options",
-    ccOverride: "Country Code Override",
-    bootRuntime: "Boot & Runtime Status",
+    ccOverride: "Regulatory Region",
+    bootRuntime: "Saved Preference",
     restartWifi: "Restart Wi-Fi",
     refreshStatus: "Refresh Status",
-    logsEmpty: "No execution logs yet.",
-    toastLogsRefreshed: "Logs refreshed",
+    logsEmpty: "No logs yet.",
+    toastLogsRefreshed: "Logs updated",
     toastLogsCleared: "Logs cleared",
     appearance: "Appearance",
     language: "Language",
-    languageSub: "Select the interface language",
     theme: "Theme",
-    themeSub: "Select your preferred theme",
     themeSys: "System",
     themeDark: "Dark",
     themeLight: "Light",
@@ -564,18 +584,19 @@ const I18N = {
     author: "Author",
     repo: "Repository",
     targetCfg: "Target Config",
-    resetBtn: "Reset Country Code to Default (Auto)",
-    noteSaved: (cc) => "Saved: " + cc + " (applied automatically on boot).",
-    noteDefault: "Default mode (Auto / no override).",
+    resetBtn: "Reset to Stock (Auto)",
+    noteSaved: (cc) => "Saved: " + cc + " (applied on boot).",
+    noteDefault: "Stock mode (Auto / no override).",
     noteErr: (e) => "Root shell error: " + e,
-    toastRefreshed: "Status refreshed",
-    toastApplying: (cc) => (cc === "ID" || cc === "DISABLED") ? "Resetting to default & restarting Wi-Fi..." : "Applying " + cc + " & restarting Wi-Fi...",
+    toastRefreshed: "Status updated",
+    toastApplying: (cc) => (cc === "ID" || cc === "DISABLED") ? "Resetting to stock..." : "Switching to " + cc + "...",
     toastRestart: "Restarting Wi-Fi..."
   },
   id: {
     active: "Aktif",
     disconnected: "Terputus",
-    bannerVer: () => "Versi: " + appVer,
+    bannerStock: "Mode regulasi bawaan",
+    bannerRegion: (cc) => "5 GHz 80 MHz · " + cc,
     chipset: "Chipset Wi-Fi",
     regDomain: "Reg Domain Aktif (phy#0)",
     wifiNet: "Jaringan Wi-Fi",
@@ -583,24 +604,22 @@ const I18N = {
     linkSpeed: "Kecepatan Link",
     signal: "Kekuatan Sinyal",
     unlockBtn: "Unlock 5GHz",
-    unlockBusy: "Menerapkan & Menyambung Ulang...",
-    unlockDone: "5GHz Aktif & Tersambung",
+    unlockBusy: "Mengalihkan ke US...",
+    unlockDone: "Tersambung di wilayah US",
     tabHome: "Beranda",
     tabRegion: "Wilayah",
     tabLogs: "Log",
     tabOptions: "Opsi",
-    ccOverride: "Override Kode Negara",
-    bootRuntime: "Status Boot & Runtime",
+    ccOverride: "Wilayah Regulasi",
+    bootRuntime: "Preferensi Tersimpan",
     restartWifi: "Restart Wi-Fi",
-    refreshStatus: "Muat Ulang Status",
-    logsEmpty: "Belum ada log eksekusi.",
+    refreshStatus: "Perbarui Status",
+    logsEmpty: "Belum ada log.",
     toastLogsRefreshed: "Log diperbarui",
     toastLogsCleared: "Log dihapus",
     appearance: "Tampilan",
     language: "Bahasa",
-    languageSub: "Pilih bahasa antarmuka",
     theme: "Tema",
-    themeSub: "Pilih tema yang diinginkan",
     themeSys: "Sistem",
     themeDark: "Gelap",
     themeLight: "Terang",
@@ -609,12 +628,12 @@ const I18N = {
     author: "Pembuat",
     repo: "Repositori",
     targetCfg: "Target Konfigurasi",
-    resetBtn: "Reset Kode Negara ke Default (Auto)",
-    noteSaved: (cc) => "Tersimpan: " + cc + " (otomatis diterapkan saat boot).",
-    noteDefault: "Mode default (Auto / tanpa override).",
+    resetBtn: "Reset ke Bawaan (Auto)",
+    noteSaved: (cc) => "Tersimpan: " + cc + " (diterapkan saat boot).",
+    noteDefault: "Mode bawaan (Auto / tanpa override).",
     noteErr: (e) => "Error root shell: " + e,
     toastRefreshed: "Status diperbarui",
-    toastApplying: (cc) => (cc === "ID" || cc === "DISABLED") ? "Mereset ke default & me-restart Wi-Fi..." : "Menerapkan " + cc + " & me-restart Wi-Fi...",
+    toastApplying: (cc) => (cc === "ID" || cc === "DISABLED") ? "Mereset ke bawaan..." : "Mengalihkan ke " + cc + "...",
     toastRestart: "Me-restart Wi-Fi..."
   }
 };
@@ -630,7 +649,7 @@ function tf(key) {
 
 function applyLang() {
   document.documentElement.lang = currentLang;
-  document.querySelectorAll("[data-i18n]").forEach(el => {
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.getAttribute("data-i18n"));
   });
   renderLogs(lastLogsRaw);
@@ -652,17 +671,6 @@ function setTheme(val) {
   }
 }
 
-(function initPrefs() {
-  const savedLang = localStorage.getItem("sweet5g_lang") || "en";
-  currentLang = savedLang === "id" ? "id" : "en";
-  $("langSel").value = currentLang;
-  applyLang();
-
-  const savedTheme = localStorage.getItem("sweet5g_theme") || "system";
-  $("themeSel").value = savedTheme;
-  setTheme(savedTheme);
-})();
-
 function showToast(msg) {
   const el = $("toast");
   el.textContent = msg;
@@ -672,8 +680,8 @@ function showToast(msg) {
 }
 
 function switchTab(id, btn) {
-  document.querySelectorAll(".tab").forEach(tab => tab.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
   $("tab-" + id).classList.add("active");
   btn.classList.add("active");
   if (id === "logs") refreshLogs(false);
@@ -681,9 +689,33 @@ function switchTab(id, btn) {
 
 function setBusy(busy) {
   isBusy = busy;
-  document.querySelectorAll("[data-lockable]").forEach(btn => {
+  document.querySelectorAll("[data-lockable]").forEach((btn) => {
     btn.disabled = busy;
   });
+}
+
+function initKsuNative() {
+  if (typeof ksu === "undefined") return;
+  try {
+    if (typeof ksu.enableEdgeToEdge === "function") ksu.enableEdgeToEdge(true);
+    if (typeof ksu.fullScreen === "function") ksu.fullScreen(true);
+  } catch (_) {}
+  try {
+    if (typeof ksu.moduleInfo === "function") {
+      const raw = ksu.moduleInfo();
+      const info = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (info && info.moduleDir) {
+        MODDIR = String(info.moduleDir).replace(/\/+$/, "");
+        LOGFILE = MODDIR + "/exec.log";
+      }
+      if (info && info.version && info.versionCode) {
+        appVer = String(info.version).trim() + " (" + String(info.versionCode).trim() + ")";
+        hasNativeVer = true;
+        const el = $("modVer");
+        if (el) el.textContent = t("modVer");
+      }
+    }
+  } catch (_) {}
 }
 
 function rawExec(cmd, timeoutMs = 4000) {
@@ -708,22 +740,17 @@ function rawExec(cmd, timeoutMs = 4000) {
     };
 
     try {
-      const r3 = ksu.exec(cmd, "{}", cb);
-      if (typeof r3 === "string") {
-        finish({ errno: 0, stdout: r3, stderr: "" });
+      const res = ksu.exec(cmd, "{}", cb);
+      if (typeof res === "string") {
+        finish({ errno: 0, stdout: res, stderr: "" });
       }
       return;
     } catch (_) {}
 
     try {
-      const r1 = ksu.exec(cmd);
-      finish({ errno: 0, stdout: r1 == null ? "" : String(r1), stderr: "" });
+      ksu.exec(cmd, cb);
     } catch (e) {
-      try {
-        ksu.exec(cmd, cb);
-      } catch (e2) {
-        finish({ errno: -1, stdout: "", stderr: String(e2 || e) });
-      }
+      finish({ errno: -1, stdout: "", stderr: String(e) });
     }
   });
 }
@@ -733,7 +760,7 @@ async function execB64(cmd) {
   if (res.errno !== 0 || !res.stdout) return res;
   try {
     const bin = atob(res.stdout.trim());
-    const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
     return { errno: 0, stdout: new TextDecoder().decode(bytes), stderr: res.stderr };
   } catch (_) {
     return res;
@@ -793,7 +820,7 @@ function parseIwLink(out) {
 function parseCmdStatus(out) {
   const qm = out.match(/WifiInfo:[^\n]*SSID:\s*"([^"]+)"/) || out.match(/Wifi is connected to "([^"]+)"/);
   const um = !qm ? out.match(/WifiInfo:[^\n]*SSID:\s*([^,\n]+)/) : null;
-  let ssid = qm ? qm[1].trim() : (um ? um[1].trim() : "");
+  const ssid = qm ? qm[1].trim() : (um ? um[1].trim() : "");
   if (!ssid || ssid === "<unknown ssid>" || ssid === '""') return false;
 
   const fm = out.match(/Frequency:\s*([0-9]+)\s*MHz/i);
@@ -839,8 +866,14 @@ function parseReg(iwRegOut, cmdCcOut) {
     if (cm && cm[1] !== "00") code = cm[1];
   }
   if (!code && cmdCcOut.trim()) {
-    const m = cmdCcOut.match(/country code:\s*([A-Z]{2})/i) || cmdCcOut.match(/\b([A-Z]{2})\b/);
-    if (m) code = m[1].toUpperCase();
+    const explicit = cmdCcOut.match(/country code:\s*([A-Z]{2})/i);
+    if (explicit) {
+      code = explicit[1].toUpperCase();
+    } else {
+      const tokens = cmdCcOut.match(/\b([A-Z]{2})\b/g) || [];
+      const hit = tokens.find((tok) => tok !== "OK" && tok !== "NA");
+      if (hit) code = hit;
+    }
   }
   $("reg").textContent = code || "-";
 }
@@ -852,13 +885,14 @@ function parseVersion(propOut) {
     const next = v.trim() + " (" + vc.trim() + ")";
     if (next !== appVer) {
       appVer = next;
-      applyLang();
+      const el = $("modVer");
+      if (el) el.textContent = t("modVer");
     }
   }
 }
 
 function highlightCC(cc) {
-  document.querySelectorAll("#ccGrid button").forEach(b => {
+  document.querySelectorAll("#ccGrid button").forEach((b) => {
     b.classList.toggle("active", b.dataset.cc === cc);
   });
 }
@@ -893,7 +927,7 @@ function renderLogs(rawText) {
   if (!list) return;
   list.textContent = "";
 
-  const lines = lastLogsRaw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const lines = lastLogsRaw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   if (!lines.length) {
     const empty = document.createElement("div");
     empty.className = "log-empty";
@@ -998,7 +1032,7 @@ async function clearLogs() {
 }
 
 async function refreshAll() {
-  const cmd = [
+  const cmds = [
     "echo '===IW_LINK==='",
     "iw dev wlan0 link || true",
     "echo '===CMD_STATUS==='",
@@ -1012,14 +1046,14 @@ async function refreshAll() {
     "cmd wifi get-country-code || true",
     "wpa_cli -i wlan0 get country || true",
     "echo '===CONF==='",
-    "cat " + MODDIR + "/country.conf || echo US",
-    "echo '===PROP==='",
-    "grep -E '^(version|versionCode)=' " + MODDIR + "/module.prop || true",
-    "echo '===LOGS==='",
-    "tail -n 100 " + LOGFILE + " || true"
-  ].join("; ");
+    "cat " + MODDIR + "/country.conf || echo US"
+  ];
+  if (!hasNativeVer) {
+    cmds.push("echo '===PROP==='", "grep -E '^(version|versionCode)=' " + MODDIR + "/module.prop || true");
+  }
+  cmds.push("echo '===LOGS==='", "tail -n 100 " + LOGFILE + " || true");
 
-  const res = await execB64(cmd);
+  const res = await execB64(cmds.join("; "));
   if (res.errno !== 0 && !res.stdout) {
     $("ccNote").textContent = tf("noteErr")(res.stderr || "check WebUI permissions");
     return false;
@@ -1031,8 +1065,8 @@ async function refreshAll() {
   const wpaStatus = getSection(out, "===WPA_STATUS===", "===IW_REG===");
   const iwReg = getSection(out, "===IW_REG===", "===CMD_CC===");
   const cmdCc = getSection(out, "===CMD_CC===", "===CONF===");
-  const confPart = getSection(out, "===CONF===", "===PROP===") || "US";
-  const propPart = getSection(out, "===PROP===", "===LOGS===");
+  const confPart = getSection(out, "===CONF===", hasNativeVer ? "===LOGS===" : "===PROP===") || "US";
+  const propPart = hasNativeVer ? "" : getSection(out, "===PROP===", "===LOGS===");
   const logsPart = getSection(out, "===LOGS===", null);
 
   if (propPart) parseVersion(propPart);
@@ -1062,7 +1096,9 @@ async function refreshAll() {
   const rawSaved = confPart.trim().toUpperCase();
   const saved = VALID_CC.has(rawSaved) ? rawSaved : "US";
   highlightCC(saved);
-  $("ccNote").textContent = (saved === "ID" || saved === "DISABLED") ? t("noteDefault") : tf("noteSaved")(saved);
+  const isStock = saved === "ID" || saved === "DISABLED";
+  $("ccNote").textContent = isStock ? t("noteDefault") : tf("noteSaved")(saved);
+  $("bSub").textContent = isStock ? t("bannerStock") : tf("bannerRegion")(saved);
   return connected;
 }
 
@@ -1078,13 +1114,13 @@ async function manualRefresh() {
 }
 
 async function waitReconnectAndRefresh(doneMsg) {
-  await new Promise(r => setTimeout(r, 2600));
+  await new Promise((r) => setTimeout(r, 2600));
   for (let i = 0; i < 8; i++) {
     if (await refreshAll()) {
       showToast(doneMsg);
       return;
     }
-    await new Promise(r => setTimeout(r, 1200));
+    await new Promise((r) => setTimeout(r, 1200));
   }
   await refreshAll();
 }
@@ -1119,7 +1155,7 @@ function buildLogTail(actionLabel, detailExpr) {
 function buildWifiCmd(cc, actionLabel) {
   const off = "cmd wifi set-wifi-enabled disabled || svc wifi disable";
   const on = "cmd wifi set-wifi-enabled enabled || svc wifi enable";
-  const regRead = "REG=$(iw reg get 2>/dev/null | awk '/phy#0/{f=1} f&&/country/{sub(/:/,\"\",$2);print $2;exit} /country/&&!g{sub(/:/,\"\",$2);g=$2} END{if(!f&&g)print g}'); [ -z \"$REG\" ] || [ \"$REG\" = '00' ] && REG=$(cmd wifi get-country-code 2>/dev/null | awk '{for(i=1;i<=NF;i++)if($i~/^[A-Z][A-Z]$/){print $i;exit}}')";
+  const regRead = "REG=$(iw reg get 2>/dev/null | awk '/phy#0/{f=1} f&&/country/{sub(/:/,\"\",$2);print $2;exit} /country/&&!g{sub(/:/,\"\",$2);g=$2} END{if(!f&&g)print g}'); if [ -z \"$REG\" ] || [ \"$REG\" = '00' ]; then REG=$(cmd wifi get-country-code 2>/dev/null | awk '{for(i=1;i<=NF;i++)if($i~/^[A-Z][A-Z]$/){print $i;exit}}'); fi";
   const init = "TRACE=" + MODDIR + "/.trace.$$; ERR=''; printf '$ printf %s > " + MODDIR + "/country.conf\\n' '" + cc + "' > \"$TRACE\"";
   const steps = (cc === "ID" || cc === "DISABLED")
     ? [
@@ -1200,7 +1236,7 @@ async function toggleWifi() {
 }
 
 async function openRepo(e) {
-  if (e) e.preventDefault();
+  e.preventDefault();
   const url = "https://github.com/Elcapitanoe/5ghz-unlocker";
   const res = await rawExec(PATH_EXPORT + 'am start -a android.intent.action.VIEW -d "' + url + '" >/dev/null 2>&1');
   if (res.errno !== 0) {
@@ -1208,7 +1244,43 @@ async function openRepo(e) {
   }
 }
 
-refreshAll();
+function bindEvents() {
+  $("refBtn").addEventListener("click", manualRefresh);
+  $("regionRefBtn").addEventListener("click", manualRefresh);
+  $("unlockBtn").addEventListener("click", unlock5GHz);
+  $("restartBtn").addEventListener("click", toggleWifi);
+  $("logRefBtn").addEventListener("click", () => refreshLogs(true));
+  $("logClearBtn").addEventListener("click", clearLogs);
+  $("resetBtn").addEventListener("click", () => setCountry("DISABLED"));
+  $("repoLink").addEventListener("click", openRepo);
+  $("langSel").addEventListener("change", (e) => setLang(e.target.value));
+  $("themeSel").addEventListener("change", (e) => setTheme(e.target.value));
+
+  $("ccGrid").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cc]");
+    if (btn) setCountry(btn.dataset.cc);
+  });
+
+  $("navBar").addEventListener("click", (e) => {
+    const btn = e.target.closest(".nav-btn[data-tab]");
+    if (btn) switchTab(btn.dataset.tab, btn);
+  });
+}
+
+(function init() {
+  initKsuNative();
+  const savedLang = localStorage.getItem("sweet5g_lang") || "en";
+  currentLang = savedLang === "id" ? "id" : "en";
+  $("langSel").value = currentLang;
+  applyLang();
+
+  const savedTheme = localStorage.getItem("sweet5g_theme") || "system";
+  $("themeSel").value = savedTheme;
+  setTheme(savedTheme);
+
+  bindEvents();
+  refreshAll();
+})();
 </script>
 </body>
 </html>
