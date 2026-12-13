@@ -21,7 +21,13 @@ if [ -f "$EXISTING_LOG" ]; then
   cp -f "$EXISTING_LOG" "$MODPATH/exec.log"
 fi
 
-set_perm_recursive "$MODPATH" 0 0 0755 0644
+if [ -z "$KSU" ] && [ -z "$APATCH" ]; then
+  set_perm_recursive "$MODPATH" 0 0 0755 0644
+else
+  set_perm_recursive "$MODPATH/system" 0 0 0755 0644
+  set_perm "$MODPATH/country.conf" 0 0 0644
+fi
+
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/action.sh" 0 0 0755
 [ -f "$MODPATH/exec.log" ] && set_perm "$MODPATH/exec.log" 0 0 0644
