@@ -8,6 +8,7 @@ esac
 LOGFILE="$MODDIR/exec.log"
 TRACE="$MODDIR/.trace.$$"
 ERR=""
+trap 'rm -f "$TRACE"' EXIT INT TERM
 : > "$TRACE" 2>/dev/null
 
 trace_cmd() {
@@ -91,6 +92,8 @@ OUT=$(wpa_cli -i wlan0 driver COUNTRY US 2>&1)
 trace_out "$OUT"
 
 echo "- Waiting for Wi-Fi connection..."
+HAS_IW=0
+command -v iw >/dev/null 2>&1 && HAS_IW=1
 i=0
 SSID=""
 FREQ=""
@@ -98,16 +101,23 @@ RX=""
 TX=""
 while [ "$i" -lt 12 ]; do
   sleep 1
-  IW_OUT=$(iw dev wlan0 link 2>/dev/null)
-  case "$IW_OUT" in
-    *"SSID:"*)
-      SSID=$(printf '%s\n' "$IW_OUT" | awk -F': ' '/SSID:/ { print $2; exit }')
-      FREQ=$(printf '%s\n' "$IW_OUT" | awk -F': ' '/freq:/ { print $2; exit }')
-      RX=$(printf '%s\n' "$IW_OUT" | awk -F': ' '/rx bitrate:/ { print $2; exit }')
-      TX=$(printf '%s\n' "$IW_OUT" | awk -F': ' '/tx bitrate:/ { print $2; exit }')
-      break
-      ;;
-  esac
+  if [ "$HAS_IW" -eq 1 ]; then
+    IW_OUT=$(iw dev wlan0 link 2>/dev/null)
+    if [ $? -eq 0 ] && [ -n "$IW_OUT" ]; then
+      case "$IW_OUT" in
+        *"SSID:"*)
+          SSID=$(printf '%s\n' "$IW_OUT" | awk -F': ' '/SSID:/ { print $2; exit }')
+          FREQ=$(printf '%s\n' "$IW_OUT" | awk -F': ' '/freq:/ { print $2; exit }')
+          RX=$(printf '%s\n' "$IW_OUT" | awk -F': ' '/rx bitrate:/ { print $2; exit }')
+          TX=$(printf '%s\n' "$IW_OUT" | awk -F': ' '/tx bitrate:/ { print $2; exit }')
+          break
+          ;;
+      esac
+      i=$((i + 1))
+      continue
+    fi
+    HAS_IW=0
+  fi
 
   CMD_OUT=$(cmd wifi status 2>/dev/null)
   case "$CMD_OUT" in
@@ -160,6 +170,6 @@ DETAIL="reg=${REG:-unknown}"
 RAW=$(awk '{gsub(/ \| /, " / "); gsub(/\r/, ""); printf "%s%s", (NR>1?"\\n":""), $0}' "$TRACE" 2>/dev/null)
 rm -f "$TRACE"
 printf '%s | CLI | Action Script (US) | %s | %s | %s\n' "$TS" "$ST" "$DETAIL" "$RAW" >> "$LOGFILE" 2>/dev/null
-tail -n 200 "$LOGFILE" > "$LOGFILE.tmp" 2>/dev/null && mv "$LOGFILE.tmp" "$LOGFILE"
+tail -n 200 "$LOGFILE" > "$LOGFILE.tmp.$$" 2>/dev/null && mv "$LOGFILE.tmp.$$" "$LOGFILE"
 
 echo "=== Done ==="

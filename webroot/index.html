@@ -546,6 +546,9 @@ let currentLang = "en";
 let toastTimer = null;
 let isBusy = false;
 let lastLogsRaw = "";
+let lastConnected = false;
+let lastSavedCC = "US";
+let hasRenderedLogs = false;
 
 const I18N = {
   en: {
@@ -647,19 +650,29 @@ function tf(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key];
 }
 
+function updateStateStrings() {
+  const isStock = lastSavedCC === "ID" || lastSavedCC === "DISABLED";
+  $("bStatus").textContent = lastConnected ? t("active") : t("disconnected");
+  if (!lastConnected) $("ssid").textContent = t("disconnected");
+  $("ccNote").textContent = isStock ? t("noteDefault") : tf("noteSaved")(lastSavedCC);
+  $("bSub").textContent = isStock ? t("bannerStock") : tf("bannerRegion")(lastSavedCC);
+}
+
 function applyLang() {
   document.documentElement.lang = currentLang;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = t(el.getAttribute("data-i18n"));
+    const key = el.getAttribute("data-i18n");
+    if (key === "unlockBtn" && isBusy) return;
+    el.textContent = t(key);
   });
-  renderLogs(lastLogsRaw);
+  updateStateStrings();
+  if (hasRenderedLogs) renderLogs(lastLogsRaw, true);
 }
 
 function setLang(val) {
   currentLang = val === "id" ? "id" : "en";
   localStorage.setItem("sweet5g_lang", currentLang);
   applyLang();
-  refreshAll();
 }
 
 function setTheme(val) {
@@ -921,8 +934,11 @@ function makeChevron() {
   return svg;
 }
 
-function renderLogs(rawText) {
-  lastLogsRaw = rawText || "";
+function renderLogs(rawText, force = false) {
+  const nextRaw = rawText || "";
+  if (!force && hasRenderedLogs && nextRaw === lastLogsRaw) return;
+  lastLogsRaw = nextRaw;
+  hasRenderedLogs = true;
   const list = $("logList");
   if (!list) return;
   list.textContent = "";
@@ -1031,27 +1047,27 @@ async function clearLogs() {
   showToast(t("toastLogsCleared"));
 }
 
-async function refreshAll() {
+async function refreshAll(includeLogs = true) {
   const cmds = [
     "echo '===IW_LINK==='",
-    "iw dev wlan0 link || true",
+    "IW_L=$(iw dev wlan0 link 2>/dev/null || true); printf '%s\\n' \"$IW_L\"",
     "echo '===CMD_STATUS==='",
-    "cmd wifi status || true",
+    "case \"$IW_L\" in *'SSID:'*) ;; *) cmd wifi status || true ;; esac",
     "echo '===WPA_STATUS==='",
-    "wpa_cli -i wlan0 status || true",
-    "wpa_cli -i wlan0 signal_poll || true",
+    "case \"$IW_L\" in *'SSID:'*) ;; *) wpa_cli -i wlan0 status || true; wpa_cli -i wlan0 signal_poll || true ;; esac",
     "echo '===IW_REG==='",
-    "iw reg get || true",
+    "IW_R=$(iw reg get 2>/dev/null || true); printf '%s\\n' \"$IW_R\"",
     "echo '===CMD_CC==='",
-    "cmd wifi get-country-code || true",
-    "wpa_cli -i wlan0 get country || true",
+    "IW_C=$(printf '%s\\n' \"$IW_R\" | awk '/phy#0/{f=1} f&&/country/{sub(/:/,\"\",$2);print $2;exit} /country/&&!g{sub(/:/,\"\",$2);g=$2} END{if(!f&&g)print g}'); if [ -z \"$IW_C\" ] || [ \"$IW_C\" = '00' ]; then cmd wifi get-country-code || true; wpa_cli -i wlan0 get country || true; fi",
     "echo '===CONF==='",
     "cat " + MODDIR + "/country.conf || echo US"
   ];
   if (!hasNativeVer) {
     cmds.push("echo '===PROP==='", "grep -E '^(version|versionCode)=' " + MODDIR + "/module.prop || true");
   }
-  cmds.push("echo '===LOGS==='", "tail -n 100 " + LOGFILE + " || true");
+  if (includeLogs) {
+    cmds.push("echo '===LOGS==='", "tail -n 100 " + LOGFILE + " || true");
+  }
 
   const res = await execB64(cmds.join("; "));
   if (res.errno !== 0 && !res.stdout) {
@@ -1065,12 +1081,13 @@ async function refreshAll() {
   const wpaStatus = getSection(out, "===WPA_STATUS===", "===IW_REG===");
   const iwReg = getSection(out, "===IW_REG===", "===CMD_CC===");
   const cmdCc = getSection(out, "===CMD_CC===", "===CONF===");
-  const confPart = getSection(out, "===CONF===", hasNativeVer ? "===LOGS===" : "===PROP===") || "US";
-  const propPart = hasNativeVer ? "" : getSection(out, "===PROP===", "===LOGS===");
-  const logsPart = getSection(out, "===LOGS===", null);
+  const confEnd = !hasNativeVer ? "===PROP===" : (includeLogs ? "===LOGS===" : null);
+  const confPart = getSection(out, "===CONF===", confEnd) || "US";
+  const propPart = hasNativeVer ? "" : getSection(out, "===PROP===", includeLogs ? "===LOGS===" : null);
+  const logsPart = includeLogs ? getSection(out, "===LOGS===", null) : null;
 
   if (propPart) parseVersion(propPart);
-  renderLogs(logsPart);
+  if (includeLogs) renderLogs(logsPart);
 
   let connected = false;
   if (iwLink.includes("SSID:")) {
@@ -1083,8 +1100,6 @@ async function refreshAll() {
   }
 
   if (!connected) {
-    $("bStatus").textContent = t("disconnected");
-    $("ssid").textContent = t("disconnected");
     $("freq").textContent = "-";
     $("rxSpeed").textContent = "-";
     $("txSpeed").textContent = "-";
@@ -1096,9 +1111,9 @@ async function refreshAll() {
   const rawSaved = confPart.trim().toUpperCase();
   const saved = VALID_CC.has(rawSaved) ? rawSaved : "US";
   highlightCC(saved);
-  const isStock = saved === "ID" || saved === "DISABLED";
-  $("ccNote").textContent = isStock ? t("noteDefault") : tf("noteSaved")(saved);
-  $("bSub").textContent = isStock ? t("bannerStock") : tf("bannerRegion")(saved);
+  lastConnected = connected;
+  lastSavedCC = saved;
+  updateStateStrings();
   return connected;
 }
 
@@ -1114,15 +1129,17 @@ async function manualRefresh() {
 }
 
 async function waitReconnectAndRefresh(doneMsg) {
-  await new Promise((r) => setTimeout(r, 2600));
+  await new Promise((r) => setTimeout(r, 3800));
+  let connected = false;
   for (let i = 0; i < 8; i++) {
-    if (await refreshAll()) {
-      showToast(doneMsg);
-      return;
+    if (await refreshAll(false)) {
+      connected = true;
+      break;
     }
     await new Promise((r) => setTimeout(r, 1200));
   }
-  await refreshAll();
+  await refreshAll(true);
+  showToast(connected ? doneMsg : t("disconnected"));
 }
 
 async function runWifiAction(cmd, doneMsg) {
@@ -1148,7 +1165,7 @@ function buildLogTail(actionLabel, detailExpr) {
     "RAW=$(awk '{gsub(/ \\| /, \" / \"); gsub(/\\r/, \"\"); printf \"%s%s\", (NR>1?\"\\\\n\":\"\"), $0}' \"$TRACE\" 2>/dev/null)",
     "rm -f \"$TRACE\"",
     "printf '%s | WEBUI | " + actionLabel + " | %s | %s | %s\\n' \"$TS\" \"$ST\" \"$DETAIL\" \"$RAW\" >> " + LOGFILE,
-    "tail -n 200 " + LOGFILE + " > " + LOGFILE + ".tmp 2>/dev/null && mv " + LOGFILE + ".tmp " + LOGFILE
+    "tail -n 200 " + LOGFILE + " > " + LOGFILE + ".tmp.$$ 2>/dev/null && mv " + LOGFILE + ".tmp.$$ " + LOGFILE
   ].join("; ");
 }
 
@@ -1156,7 +1173,7 @@ function buildWifiCmd(cc, actionLabel) {
   const off = "cmd wifi set-wifi-enabled disabled || svc wifi disable";
   const on = "cmd wifi set-wifi-enabled enabled || svc wifi enable";
   const regRead = "REG=$(iw reg get 2>/dev/null | awk '/phy#0/{f=1} f&&/country/{sub(/:/,\"\",$2);print $2;exit} /country/&&!g{sub(/:/,\"\",$2);g=$2} END{if(!f&&g)print g}'); if [ -z \"$REG\" ] || [ \"$REG\" = '00' ]; then REG=$(cmd wifi get-country-code 2>/dev/null | awk '{for(i=1;i<=NF;i++)if($i~/^[A-Z][A-Z]$/){print $i;exit}}'); fi";
-  const init = "TRACE=" + MODDIR + "/.trace.$$; ERR=''; printf '$ printf %s > " + MODDIR + "/country.conf\\n' '" + cc + "' > \"$TRACE\"";
+  const init = "TRACE=" + MODDIR + "/.trace.$$; ERR=''; trap 'rm -f \"$TRACE\"' EXIT INT TERM; printf '$ printf %s > " + MODDIR + "/country.conf\\n' '" + cc + "' > \"$TRACE\"";
   const steps = (cc === "ID" || cc === "DISABLED")
     ? [
         init,
@@ -1222,7 +1239,7 @@ async function toggleWifi() {
     const off = "cmd wifi set-wifi-enabled disabled || svc wifi disable";
     const on = "cmd wifi set-wifi-enabled enabled || svc wifi enable";
     const steps = [
-      "TRACE=" + MODDIR + "/.trace.$$; ERR=''; : > \"$TRACE\"",
+      "TRACE=" + MODDIR + "/.trace.$$; ERR=''; trap 'rm -f \"$TRACE\"' EXIT INT TERM; : > \"$TRACE\"",
       traceStep(off, off, "wifi disable failed"),
       "sleep 2",
       traceStep(on, on, "wifi enable failed")

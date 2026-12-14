@@ -5,6 +5,19 @@ case "$0" in
   *) MODDIR="." ;;
 esac
 
+read_reg_domain() {
+  REG=$(iw reg get 2>/dev/null | awk '
+    /phy#0/ { f=1 }
+    f && /country/ { sub(/:/, "", $2); print $2; exit }
+    /country/ && !g { sub(/:/, "", $2); g=$2 }
+    END { if (!f && g) print g }
+  ')
+  if [ -z "$REG" ] || [ "$REG" = "00" ]; then
+    REG=$(cmd wifi get-country-code 2>/dev/null | awk '{ for (i=1; i<=NF; i++) if ($i ~ /^[A-Z][A-Z]$/) { print $i; exit } }')
+  fi
+  printf '%s' "$REG"
+}
+
 while [ "$(getprop sys.boot_completed)" != "1" ]; do
   sleep 2
 done
@@ -31,14 +44,10 @@ fi
 cmd wifi force-country-code enabled "$CC" >/dev/null 2>&1
 sleep 1
 
-CUR=$(iw reg get 2>/dev/null | awk '
-  /phy#0/ { f=1 }
-  f && /country/ { sub(/:/, "", $2); print $2; exit }
-  /country/ && !g { sub(/:/, "", $2); g=$2 }
-  END { if (!f && g) print g }
-')
-if [ -z "$CUR" ] || [ "$CUR" = "00" ]; then
-  CUR=$(cmd wifi get-country-code 2>/dev/null | awk '{ for (i=1; i<=NF; i++) if ($i ~ /^[A-Z][A-Z]$/) { print $i; exit } }')
+CUR=$(read_reg_domain)
+if [ "$CUR" != "$CC" ]; then
+  sleep 2
+  CUR=$(read_reg_domain)
 fi
 
 if [ "$CUR" != "$CC" ] && cmd wifi status 2>/dev/null | grep -qi "wifi is enabled"; then
