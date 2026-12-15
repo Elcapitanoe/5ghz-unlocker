@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Shell syntax
+        run: |
+          sh -n wifictl.sh
+          sh -n service.sh
+          sh -n action.sh
+          sh -n customize.sh
+          sh -n uninstall.sh
+          sh -n META-INF/com/google/android/update-binary
+
+      - name: ShellCheck
+        run: |
+          if ! command -v shellcheck >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y shellcheck
+          fi
+          shellcheck -s sh --severity=warning wifictl.sh service.sh action.sh customize.sh uninstall.sh
+
+      - name: WebUI JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("webroot/index.html").read_text(encoding="utf-8")
+          match = re.search(r"<script>(.*)</script>", html, re.S)
+          if not match:
+              raise SystemExit("WebUI script block not found")
+          Path("/tmp/webui.js").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/webui.js
+
+      - name: Package structure dry run
+        run: |
+          chmod +x META-INF/com/google/android/update-binary customize.sh service.sh action.sh wifictl.sh uninstall.sh
+          zip -qr9 /tmp/module.zip \
+            META-INF \
+            module.prop \
+            customize.sh \
+            service.sh \
+            action.sh \
+            wifictl.sh \
+            uninstall.sh \
+            country.conf \
+            webroot
+          unzip -l /tmp/module.zip
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          names = set(ZipFile("/tmp/module.zip").namelist())
+          required = {
+              "module.prop",
+              "customize.sh",
+              "service.sh",
+              "action.sh",
+              "wifictl.sh",
+              "uninstall.sh",
+              "country.conf",
+              "webroot/index.html",
+              "META-INF/com/google/android/update-binary",
+              "META-INF/com/google/android/updater-script",
+          }
+          missing = required - names
+          if missing:
+              raise SystemExit(f"missing package entries: {sorted(missing)}")
+          forbidden_prefixes = (".github/",)
+          forbidden = [name for name in names if name.startswith(forbidden_prefixes) or name == "system/vendor/etc/wifi/WCNSS_qcom_cfg.ini"]
+          if forbidden:
+              raise SystemExit(f"repository-only entries in module zip: {forbidden}")
+          if "system/vendor/etc/wifi/WCNSS_qcom_cfg.ini" in names:
+              raise SystemExit("static WCNSS overlay must not be packaged")
+          print("Package structure OK")
+          PY

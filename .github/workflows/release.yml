@@ -11,25 +11,38 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.ref }}
           fetch-depth: 0
 
-      - name: Read version metadata from module.prop
+      - name: Read and validate version metadata
         env:
           INPUT_FILE: ${{ inputs.filename }}
         run: |
           VER=$(grep -E '^version=' module.prop | cut -d= -f2 | tr -d '\r\n')
           CODE=$(grep -E '^versionCode=' module.prop | cut -d= -f2 | tr -d '\r\n')
+          AUTHOR=$(grep -E '^author=' module.prop | cut -d= -f2 | tr -d '\r\n')
 
-          if [ -z "$VER" ] || [ -z "$CODE" ]; then
-            echo "Missing version or versionCode in module.prop"
+          if ! printf '%s' "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Invalid version in module.prop: $VER"
+            exit 1
+          fi
+          if ! printf '%s' "$CODE" | grep -Eq '^[0-9]+$'; then
+            echo "Invalid versionCode in module.prop: $CODE"
+            exit 1
+          fi
+          if [ "$AUTHOR" != "Elcapitanoe" ]; then
+            echo "Unexpected author in module.prop: $AUTHOR"
             exit 1
           fi
 
@@ -43,35 +56,99 @@ jobs:
             ZIP_NAME="5GHz-Unlocker-SWEET-v${VER}.zip"
           fi
 
+          if ! printf '%s' "$ZIP_NAME" | grep -Eq '^[A-Za-z0-9][A-Za-z0-9._-]*\.zip$'; then
+            echo "Invalid zip filename: $ZIP_NAME"
+            exit 1
+          fi
+          case "$ZIP_NAME" in
+            */*|*\\*|*..*)
+              echo "Zip filename must be a safe basename: $ZIP_NAME"
+              exit 1
+              ;;
+          esac
+
+          if git rev-parse -q --verify "refs/tags/${VER}" >/dev/null; then
+            TAG_COMMIT=$(git rev-list -n 1 "$VER")
+            HEAD_COMMIT=$(git rev-parse HEAD)
+            if [ "$TAG_COMMIT" != "$HEAD_COMMIT" ]; then
+              echo "Tag $VER already exists at $TAG_COMMIT, not HEAD $HEAD_COMMIT"
+              exit 1
+            fi
+          fi
+
           echo "VER=$VER" >> "$GITHUB_ENV"
           echo "CODE=$CODE" >> "$GITHUB_ENV"
           echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
 
-      - name: Package module zip & generate update.json
+      - name: Validate source
         run: |
-          chmod +x META-INF/com/google/android/update-binary customize.sh service.sh action.sh
+          sh -n wifictl.sh service.sh action.sh customize.sh uninstall.sh
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("webroot/index.html").read_text(encoding="utf-8")
+          match = re.search(r"<script>(.*)</script>", html, re.S)
+          if not match:
+              raise SystemExit("WebUI script block not found")
+          Path("/tmp/webui.js").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/webui.js
+
+      - name: Package module zip and generate update.json
+        run: |
+          chmod +x META-INF/com/google/android/update-binary customize.sh service.sh action.sh wifictl.sh uninstall.sh
           zip -r9 "$ZIP_NAME" \
             META-INF \
             module.prop \
             customize.sh \
             service.sh \
             action.sh \
+            wifictl.sh \
+            uninstall.sh \
             country.conf \
-            webroot \
-            system
+            webroot
+
+          python3 - <<'PY'
+          import os
+          from zipfile import ZipFile
+          names = set(ZipFile(os.environ["ZIP_NAME"]).namelist())
+          required = {
+              "module.prop",
+              "customize.sh",
+              "service.sh",
+              "action.sh",
+              "wifictl.sh",
+              "uninstall.sh",
+              "country.conf",
+              "webroot/index.html",
+              "META-INF/com/google/android/update-binary",
+              "META-INF/com/google/android/updater-script",
+          }
+          missing = required - names
+          if missing:
+              raise SystemExit(f"missing package entries: {sorted(missing)}")
+          forbidden = [
+              name for name in names
+              if name.startswith((".github/",))
+              or name in {"system/vendor/etc/wifi/WCNSS_qcom_cfg.ini"}
+          ]
+          if forbidden:
+              raise SystemExit(f"repository-only or static-overlay entries in module zip: {forbidden}")
+          print("Package structure OK")
+          PY
 
           jq -n \
             --arg ver "$VER" \
             --argjson code "$CODE" \
             --arg zip "https://github.com/${{ github.repository }}/releases/download/${VER}/${ZIP_NAME}" \
-            --arg log "https://raw.githubusercontent.com/${{ github.repository }}/main/changelog.md" \
+            --arg log "https://raw.githubusercontent.com/${{ github.repository }}/${VER}/changelog.md" \
             '{version: $ver, versionCode: $code, zipUrl: $zip, changelog: $log}' > update.json
 
       - name: Generate release notes
         env:
           REPO: ${{ github.repository }}
         run: |
-          python3 - << 'EOF'
+          python3 - <<'EOF'
           import os, re, subprocess
 
           repo = os.environ["REPO"]
@@ -96,12 +173,13 @@ jobs:
           scope_map = {
               "webui": "KernelSU WebUI",
               "cli": "Module Action Script",
+              "core": "Wi-Fi Control Core",
               "service": "Boot Service",
               "boot": "Boot Service",
               "install": "Installer",
               "customize": "Installer",
+              "uninstall": "Uninstaller",
               "release": "Release",
-              "docs": "Documentation",
               "readme": "Documentation",
               "changelog": "Changelog",
               "ci": "Workflow",
@@ -110,7 +188,6 @@ jobs:
               "feat": "Feature",
               "fix": "Fix",
               "chore": "Chore",
-              "docs": "Documentation",
               "refactor": "Refactor",
               "perf": "Performance",
               "ci": "Workflow",
@@ -127,9 +204,9 @@ jobs:
               if len(parts) != 3:
                   continue
               short_sha, full_sha, subject = parts
-              m = cc_re.match(subject)
-              if m:
-                  ctype, scope, desc = m.group(1).lower(), (m.group(2) or "").strip(), m.group(3).strip()
+              match = cc_re.match(subject)
+              if match:
+                  ctype, scope, desc = match.group(1).lower(), (match.group(2) or "").strip(), match.group(3).strip()
                   if scope:
                       first_scope = scope.split(",")[0].strip().lower()
                       label = scope_map.get(first_scope, first_scope.capitalize())
@@ -151,12 +228,12 @@ jobs:
               lines.append("")
               lines.append(f"**Full Changelog**: https://github.com/{repo}/compare/{prev_tag}...{ver}")
 
-          with open("release_body.md", "w", encoding="utf-8") as f:
-              f.write("\n".join(lines) + "\n")
+          with open("release_body.md", "w", encoding="utf-8") as file:
+              file.write("\n".join(lines) + "\n")
           EOF
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
         with:
           tag_name: ${{ env.VER }}
           name: ${{ env.VER }}

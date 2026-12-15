@@ -1,18 +1,24 @@
+v1.0.5 (105)
+- Added shared `wifictl.sh` core with region whitelist, operation lock, atomic preference writes, and idempotent no-op handling.
+- Boot now waits for WifiService, retries transient `rc=255` failures, and records useful error traces.
+- Removed the installer device guard. The vendor overlay is generated from the stock `WCNSS_qcom_cfg.ini`, patching only `g11dSupportEnabled=0` and `gEnableBypass11d=1`.
+- Action now applies the saved region instead of resetting it to `US`. `ID` forces Indonesia; Reset clears the override.
+- WebUI status is truthful about disconnected, partial, mismatched, and actual 80 MHz states. Taps paint feedback immediately, bridge calls are serialized, logs load lazily, and all action buttons show spinner feedback.
+- Logs stay private (`0600`) and no longer store SSIDs.
+- Updated author to `Elcapitanoe` and hardened CI, release, and package validation.
+
 v1.0.4 (104)
-Added a Logs tab in the KernelSU WebUI between Region and Options with a minimalist, readable entry layout.
-Persisted all execution actions from both WebUI buttons (`Unlock 5GHz`, country overrides, `Restart Wi-Fi`, `Reset`) and CLI (`action.sh`) permanently in `exec.log`, with on-demand refresh and clear controls.
-Updated `customize.sh` to preserve `exec.log` across module upgrades and avoid overriding `webroot` permissions/SELinux context on KernelSU and APatch.
-Upgraded KernelSU WebUI (`webroot/index.html`) to native 2026 APIs with `/internal/colors.css` Monet dynamic theming, `ksu.moduleInfo()`, `ksu.enableEdgeToEdge()`, and `ksu.fullScreen()`.
-Refactored WebUI event handling to `addEventListener` delegation, fixed `parseReg()` ignoring `OK`/`NA` tokens from `wpa_cli`, and updated `moduleVer` directly without full DOM re-renders.
-Stripped unused comments from `WCNSS_qcom_cfg.ini` and `update-binary`, and refined `README.md` and WebUI copy for clarity.
+- Added a Logs tab with refresh and clear controls.
+- Persisted WebUI and Action execution history in `exec.log` and preserved it across upgrades.
+- Updated the WebUI to native KernelSU APIs and dynamic theming.
+- Fixed regulatory-domain parsing and live version display.
 
 v1.0.3 (103)
-Fixed `action.sh` CLI execution by exporting Android `system`/`vendor` paths, using `cmd wifi set-wifi-enabled` with `svc wifi` fallback, applying `force-country-code` and `wpa_cli` in the right sequence, and removing silent output suppression on errors.
-Fixed KernelSU WebUI (`webroot/index.html`) showing `Disconnected` and blank Wi-Fi fields when `iw` is unavailable by adding `cmd wifi status`, `cmd wifi get-country-code`, and `wpa_cli` fallbacks.
-Left-aligned WebUI Link Speed rows as `RX:` and `TX:`.
+- Fixed Action execution paths and Wi-Fi command sequencing.
+- Added `cmd wifi` and `wpa_cli` fallbacks when `iw` is unavailable.
+- Improved WebUI connection status and link-speed layout.
 
 v1.0.2 (102)
-Added `updateJson` support for automatic in-app updates in KernelSU, APatch, and Magisk.
-Added `customize.sh` to preserve saved `country.conf` across module upgrades and enforce proper script permissions.
-Optimized `service.sh` and `action.sh` regulatory domain parsing and Wi-Fi status checks.
-Upgraded KernelSU WebUI (`webroot/index.html`) with native `/internal/insets.css` edge-to-edge safe-area support, dynamic `module.prop` version detection, and safer busy-state handling.
+- Added `updateJson` for in-app module updates.
+- Preserved saved country preference across upgrades.
+- Improved regulatory-domain parsing, status checks, and WebUI safe-area support.

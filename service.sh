@@ -1,62 +1,54 @@
 #!/system/bin/sh
+umask 077
 export PATH="/system/bin:/system/xbin:/vendor/bin:/vendor/bin/hw:/data/adb/ksu/bin:$PATH"
 case "$0" in
   */*) MODDIR=${0%/*} ;;
   *) MODDIR="." ;;
 esac
 
-read_reg_domain() {
-  REG=$(iw reg get 2>/dev/null | awk '
-    /phy#0/ { f=1 }
-    f && /country/ { sub(/:/, "", $2); print $2; exit }
-    /country/ && !g { sub(/:/, "", $2); g=$2 }
-    END { if (!f && g) print g }
-  ')
-  if [ -z "$REG" ] || [ "$REG" = "00" ]; then
-    REG=$(cmd wifi get-country-code 2>/dev/null | awk '{ for (i=1; i<=NF; i++) if ($i ~ /^[A-Z][A-Z]$/) { print $i; exit } }')
-  fi
-  printf '%s' "$REG"
+if [ -x /system/bin/getprop ]; then GETPROP_BIN=/system/bin/getprop; else GETPROP_BIN=getprop; fi
+if [ -x /system/bin/cmd ]; then CMD_BIN=/system/bin/cmd; else CMD_BIN=cmd; fi
+if [ -x /system/bin/service ]; then SERVICE_BIN=/system/bin/service; else SERVICE_BIN=service; fi
+
+BOOT_TIMEOUT_SEC=${WIFICTL_BOOT_TIMEOUT_SEC:-180}
+WIFI_READY_TIMEOUT_SEC=${WIFICTL_WIFI_READY_TIMEOUT_SEC:-60}
+POLL_SEC=${WIFICTL_BOOT_POLL_SEC:-2}
+
+case "$BOOT_TIMEOUT_SEC" in ''|*[!0-9]*) BOOT_TIMEOUT_SEC=180 ;; esac
+case "$WIFI_READY_TIMEOUT_SEC" in ''|*[!0-9]*) WIFI_READY_TIMEOUT_SEC=60 ;; esac
+case "$POLL_SEC" in ''|*[!0-9.]*) POLL_SEC=2 ;; esac
+
+now_epoch() {
+  date +%s 2>/dev/null || printf '0'
 }
 
-while [ "$(getprop sys.boot_completed)" != "1" ]; do
-  sleep 2
+deadline=$(( $(now_epoch) + BOOT_TIMEOUT_SEC ))
+while [ "$("$GETPROP_BIN" sys.boot_completed 2>/dev/null)" != "1" ]; do
+  if [ "$(now_epoch)" -ge "$deadline" ]; then
+    sh "$MODDIR/wifictl.sh" record-error boot "boot_completed timeout after ${BOOT_TIMEOUT_SEC}s" >/dev/null 2>&1
+    exit 1
+  fi
+  sleep "$POLL_SEC" 2>/dev/null || sleep 2
 done
 
-i=0
-while ! cmd wifi status >/dev/null 2>&1; do
-  [ "$i" -ge 20 ] && break
-  sleep 2
-  i=$((i + 1))
+# Require stable Wi-Fi probes before touching WifiService during boot.
+stable=0
+deadline=$(( $(now_epoch) + WIFI_READY_TIMEOUT_SEC ))
+while [ "$stable" -lt 3 ]; do
+  if "$CMD_BIN" wifi status >/dev/null 2>&1; then
+    stable=$((stable + 1))
+  elif "$SERVICE_BIN" check wifi 2>/dev/null | grep -qi 'found'; then
+    # Some ROMs restrict cmd wifi status; the core retries the actual operation.
+    stable=$((stable + 1))
+  else
+    stable=0
+  fi
+  [ "$stable" -ge 3 ] && break
+  if [ "$(now_epoch)" -ge "$deadline" ]; then
+    sh "$MODDIR/wifictl.sh" record-error boot "Wi-Fi service not ready after ${WIFI_READY_TIMEOUT_SEC}s" >/dev/null 2>&1
+    exit 1
+  fi
+  sleep "$POLL_SEC" 2>/dev/null || sleep 2
 done
-sleep 2
 
-CC="US"
-if [ -f "$MODDIR/country.conf" ]; then
-  RAW_CC=$(tr -cd 'A-Za-z' < "$MODDIR/country.conf" | tr 'a-z' 'A-Z')
-  [ -n "$RAW_CC" ] && CC="$RAW_CC"
-fi
-
-if [ "$CC" = "ID" ] || [ "$CC" = "DISABLED" ]; then
-  cmd wifi force-country-code disabled >/dev/null 2>&1
-  exit 0
-fi
-
-cmd wifi force-country-code enabled "$CC" >/dev/null 2>&1
-sleep 1
-
-CUR=$(read_reg_domain)
-if [ "$CUR" != "$CC" ]; then
-  sleep 2
-  CUR=$(read_reg_domain)
-fi
-
-if [ "$CUR" != "$CC" ] && cmd wifi status 2>/dev/null | grep -qi "wifi is enabled"; then
-  cmd wifi set-wifi-enabled disabled >/dev/null 2>&1 || svc wifi disable >/dev/null 2>&1
-  sleep 2
-  cmd wifi force-country-code enabled "$CC" >/dev/null 2>&1
-  cmd wifi set-wifi-enabled enabled >/dev/null 2>&1 || svc wifi enable >/dev/null 2>&1
-  sleep 3
-  cmd wifi force-country-code enabled "$CC" >/dev/null 2>&1
-fi
-
-wpa_cli -i wlan0 driver COUNTRY "$CC" >/dev/null 2>&1
+exec sh "$MODDIR/wifictl.sh" apply --source boot --no-save

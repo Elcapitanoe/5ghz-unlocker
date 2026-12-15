@@ -80,6 +80,7 @@
     }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { touch-action: manipulation; }
   body {
     font-family: system-ui, -apple-system, Roboto, sans-serif;
     background: var(--bg);
@@ -90,8 +91,13 @@
     font-size: 14px;
     line-height: 1.4;
   }
-  button { transition: transform 0.1s ease, opacity 0.1s ease, filter 0.12s ease; }
-  button:active { transform: scale(0.96); filter: brightness(1.12); }
+  button {
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.08s ease, opacity 0.08s ease, background-color 0.08s ease;
+  }
+  button:active { transform: scale(0.98); opacity: 0.82; }
   button:disabled { opacity: 0.68; pointer-events: none; }
   .top-bar {
     display: flex;
@@ -112,8 +118,20 @@
     place-items: center;
     cursor: pointer;
   }
+  .icon-btn { position: relative; }
   .icon-btn svg { width: 20px; height: 20px; }
-  .spin-once { animation: spin 0.55s linear; }
+  .icon-btn.loading { cursor: progress; opacity: 1; }
+  .icon-btn.loading svg { opacity: 0; }
+  .icon-btn.loading::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
   @keyframes spin { to { transform: rotate(360deg); } }
   .banner {
     background: var(--banner);
@@ -151,7 +169,10 @@
   .item svg { width: 20px; height: 20px; color: var(--muted); flex-shrink: 0; }
   .item-body { flex: 1; min-width: 0; }
   .item-title { font-size: 15px; font-weight: 500; }
-  .item-link { color: var(--pill-text); text-decoration: none; }
+  .item-link { color: var(--pill-text); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
+  .item-link .btn-spinner { width: 13px; height: 13px; }
+  .item-link.loading { cursor: progress; pointer-events: none; }
+  .item-link.loading .btn-spinner { display: inline-block; flex: 0 0 auto; animation: spin 0.7s linear infinite; }
   .item-link:active { opacity: 0.75; }
   .item-sub {
     font-size: 13px;
@@ -182,13 +203,21 @@
   .cc-btn {
     border: none;
     border-radius: 14px;
+    min-height: 42px;
     padding: 11px 4px;
     font: inherit;
     font-weight: 600;
     background: var(--surface-2);
     color: var(--text);
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
   }
+  .cc-btn .btn-spinner { width: 13px; height: 13px; }
+  .cc-btn.loading { cursor: progress; opacity: 1; }
+  .cc-btn.loading .btn-spinner { display: inline-block; flex: 0 0 auto; animation: spin 0.7s linear infinite; }
   .cc-btn.active { background: var(--pill); color: var(--pill-text); }
   .action-row {
     display: grid;
@@ -220,7 +249,8 @@
     border-radius: 50%;
     display: none;
   }
-  .pill-btn.loading .btn-spinner { display: inline-block; animation: spin 0.7s linear infinite; }
+  .pill-btn.loading { cursor: progress; opacity: 1; }
+  .pill-btn.loading .btn-spinner { display: inline-block; flex: 0 0 auto; animation: spin 0.7s linear infinite; }
   select {
     font: inherit;
     background: var(--surface-2);
@@ -299,6 +329,7 @@
     transform: translate(-50%, 8px);
     pointer-events: none;
     transition: opacity 0.16s ease, transform 0.16s ease;
+    will-change: opacity, transform;
     z-index: 20;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
@@ -310,6 +341,7 @@
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     padding: 8px 8px calc(10px + var(--inset-bottom));
+    transform: translateZ(0);
     z-index: 10;
   }
   .nav-btn {
@@ -400,7 +432,7 @@
     <div class="action-row">
       <button type="button" class="pill-btn full" id="unlockBtn" data-lockable>
         <span class="btn-spinner"></span>
-        <span id="unlockLabel" data-i18n="unlockBtn">Unlock 5GHz</span>
+        <span id="unlockLabel" data-i18n="unlockBtn">Unlock 5GHz (US)</span>
       </button>
     </div>
   </section>
@@ -413,11 +445,11 @@
     <div class="sec-label" data-i18n="ccOverride">Regulatory Region</div>
     <div class="group">
       <div class="cc-list" id="ccGrid">
-        <button type="button" class="cc-btn" data-cc="US" data-lockable>US</button>
-        <button type="button" class="cc-btn" data-cc="SG" data-lockable>SG</button>
-        <button type="button" class="cc-btn" data-cc="JP" data-lockable>JP</button>
-        <button type="button" class="cc-btn" data-cc="GB" data-lockable>GB</button>
-        <button type="button" class="cc-btn" data-cc="ID" data-lockable>ID</button>
+        <button type="button" class="cc-btn" data-cc="US" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>US</span></button>
+        <button type="button" class="cc-btn" data-cc="SG" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>SG</span></button>
+        <button type="button" class="cc-btn" data-cc="JP" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>JP</span></button>
+        <button type="button" class="cc-btn" data-cc="GB" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>GB</span></button>
+        <button type="button" class="cc-btn" data-cc="ID" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>ID</span></button>
       </div>
       <div class="item">
         <div class="item-body">
@@ -428,8 +460,14 @@
     </div>
 
     <div class="action-row">
-      <button type="button" class="pill-btn" id="restartBtn" data-lockable data-i18n="restartWifi">Restart Wi-Fi</button>
-      <button type="button" class="pill-btn" id="regionRefBtn" data-i18n="refreshStatus">Refresh Status</button>
+      <button type="button" class="pill-btn" id="restartBtn" data-lockable>
+        <span class="btn-spinner"></span>
+        <span id="restartLabel" data-i18n="restartWifi">Restart Wi-Fi</span>
+      </button>
+      <button type="button" class="pill-btn" id="regionRefBtn">
+        <span class="btn-spinner"></span>
+        <span id="refreshLabel" data-i18n="refreshStatus">Refresh Status</span>
+      </button>
     </div>
   </section>
 
@@ -484,50 +522,53 @@
       <div class="item">
         <div class="item-body">
           <div class="item-title">5GHz Unlocker</div>
-          <div class="item-sub" id="modVer" data-i18n="modVer">Version 1.0.4 (104)</div>
+          <div class="item-sub" id="modVer" data-i18n="modVer">Version 1.0.5 (105)</div>
         </div>
       </div>
       <div class="item">
         <div class="item-body">
           <div class="item-title" data-i18n="author">Author</div>
-          <div class="item-sub">Domi Adiwijaya (t.me/domi_adiwijaya)</div>
+          <div class="item-sub" id="authorName">Elcapitanoe</div>
         </div>
       </div>
       <div class="item">
         <div class="item-body">
           <div class="item-title" data-i18n="repo">Repository</div>
-          <div class="item-sub"><a class="item-link" id="repoLink" href="https://github.com/Elcapitanoe/5ghz-unlocker">https://github.com/Elcapitanoe/5ghz-unlocker</a></div>
+          <div class="item-sub"><a class="item-link" id="repoLink" href="https://github.com/Elcapitanoe/5ghz-unlocker"><span class="btn-spinner"></span><span id="repoLabel">https://github.com/Elcapitanoe/5ghz-unlocker</span></a></div>
         </div>
       </div>
       <div class="item">
         <div class="item-body">
           <div class="item-title" data-i18n="targetCfg">Target Config</div>
-          <div class="item-sub">/vendor/etc/wifi/WCNSS_qcom_cfg.ini</div>
+          <div class="item-sub">Generated from stock /vendor/etc/wifi/WCNSS_qcom_cfg.ini</div>
         </div>
       </div>
     </div>
 
     <div class="action-row">
-      <button type="button" class="pill-btn danger" id="resetBtn" data-lockable data-i18n="resetBtn">Reset to Stock (Auto)</button>
+      <button type="button" class="pill-btn danger" id="resetBtn" data-lockable>
+        <span class="btn-spinner"></span>
+        <span id="resetLabel" data-i18n="resetBtn">Reset to Stock (Auto)</span>
+      </button>
     </div>
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <nav class="nav" id="navBar">
-    <button type="button" class="nav-btn active" data-tab="home">
+    <button type="button" class="nav-btn active" data-tab="home" aria-selected="true">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
       <span data-i18n="tabHome">Home</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="region">
+    <button type="button" class="nav-btn" data-tab="region" aria-selected="false">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
       <span data-i18n="tabRegion">Region</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="logs">
+    <button type="button" class="nav-btn" data-tab="logs" aria-selected="false">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
       <span data-i18n="tabLogs">Logs</span>
     </button>
-    <button type="button" class="nav-btn" data-tab="options">
+    <button type="button" class="nav-btn" data-tab="options" aria-selected="false">
       <span class="nav-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></span>
       <span data-i18n="tabOptions">Options</span>
     </button>
@@ -538,31 +579,79 @@ const PATH_EXPORT = 'export PATH="/system/bin:/system/xbin:/vendor/bin:/vendor/b
 const VALID_CC = new Set(["US", "SG", "JP", "GB", "ID", "DISABLED"]);
 const $ = (id) => document.getElementById(id);
 
+const els = {
+  bStatus: $("bStatus"),
+  bSub: $("bSub"),
+  reg: $("reg"),
+  ssid: $("ssid"),
+  freq: $("freq"),
+  rxSpeed: $("rxSpeed"),
+  txSpeed: $("txSpeed"),
+  sig: $("sig"),
+  ccNote: $("ccNote"),
+  modVer: $("modVer"),
+  authorName: $("authorName"),
+  toast: $("toast"),
+  logList: $("logList"),
+  unlockBtn: $("unlockBtn"),
+  unlockLabel: $("unlockLabel"),
+  restartBtn: $("restartBtn"),
+  restartLabel: $("restartLabel"),
+  regionRefBtn: $("regionRefBtn"),
+  refreshLabel: $("refreshLabel"),
+  resetBtn: $("resetBtn"),
+  resetLabel: $("resetLabel"),
+  repoLink: $("repoLink"),
+  repoLabel: $("repoLabel"),
+  langSel: $("langSel"),
+  themeSel: $("themeSel")
+};
+const i18nEls = Array.from(document.querySelectorAll("[data-i18n]"));
+const navBtns = Array.from(document.querySelectorAll(".nav-btn[data-tab]"));
+const ccBtns = Array.from(document.querySelectorAll("#ccGrid button[data-cc]"));
+const lockableEls = Array.from(document.querySelectorAll("[data-lockable]"));
+const tabEls = Array.from(document.querySelectorAll(".tab"));
+
 let MODDIR = "/data/adb/modules/sweet_5ghz_unlock";
 let LOGFILE = MODDIR + "/exec.log";
-let hasNativeVer = false;
-let appVer = "1.0.4 (104)";
+let appVer = "1.0.5 (105)";
 let currentLang = "en";
 let toastTimer = null;
 let isBusy = false;
 let lastLogsRaw = "";
-let lastConnected = false;
-let lastSavedCC = "US";
 let hasRenderedLogs = false;
+let logsDirty = true;
+let activeTab = "home";
+let statusInFlight = null;
+let logsInFlight = null;
+let execQueue = Promise.resolve();
+let lastStatus = {
+  saved: "US",
+  reg: "unknown",
+  connected: "0",
+  freq_mhz: "",
+  width_mhz: ""
+};
+let statusGeneration = 0;
+let logsGeneration = 0;
 
 const I18N = {
   en: {
     active: "Active",
+    partial: "Partially active",
+    mismatch: "Region mismatch",
     disconnected: "Disconnected",
     bannerStock: "Stock regulatory mode",
     bannerRegion: (cc) => "5 GHz 80 MHz · " + cc,
+    bannerSaved: (cc) => "Saved region: " + cc,
+    bannerActual: (reg, freq, width) => "Region " + reg + (freq ? " · " + freq + " MHz" : "") + (width ? " · " + width + " MHz width" : ""),
     chipset: "Wi-Fi Chipset",
     regDomain: "Active Reg Domain (phy#0)",
     wifiNet: "Wi-Fi Network",
     freqChan: "Frequency & Channel",
     linkSpeed: "Link Speed",
     signal: "Signal Strength",
-    unlockBtn: "Unlock 5GHz",
+    unlockBtn: "Unlock 5GHz (US)",
     unlockBusy: "Switching to US...",
     unlockDone: "Connected on US region",
     tabHome: "Home",
@@ -573,6 +662,8 @@ const I18N = {
     bootRuntime: "Saved Preference",
     restartWifi: "Restart Wi-Fi",
     refreshStatus: "Refresh Status",
+    refreshBusy: "Refreshing...",
+    restartBusy: "Restarting...",
     logsEmpty: "No logs yet.",
     toastLogsRefreshed: "Logs updated",
     toastLogsCleared: "Logs cleared",
@@ -588,25 +679,33 @@ const I18N = {
     repo: "Repository",
     targetCfg: "Target Config",
     resetBtn: "Reset to Stock (Auto)",
+    resetBusy: "Resetting...",
+    repoBusy: "Opening GitHub...",
     noteSaved: (cc) => "Saved: " + cc + " (applied on boot).",
     noteDefault: "Stock mode (Auto / no override).",
     noteErr: (e) => "Root shell error: " + e,
     toastRefreshed: "Status updated",
-    toastApplying: (cc) => (cc === "ID" || cc === "DISABLED") ? "Resetting to stock..." : "Switching to " + cc + "...",
-    toastRestart: "Restarting Wi-Fi..."
+    toastApplying: (cc) => cc === "DISABLED" ? "Resetting to stock..." : "Switching to " + cc + "...",
+    toastRestart: "Restarting Wi-Fi...",
+    operationRunning: "Operation is still running; controls remain locked",
+    operationFailed: "Operation failed"
   },
   id: {
     active: "Aktif",
+    partial: "Aktif sebagian",
+    mismatch: "Region tidak cocok",
     disconnected: "Terputus",
     bannerStock: "Mode regulasi bawaan",
     bannerRegion: (cc) => "5 GHz 80 MHz · " + cc,
+    bannerSaved: (cc) => "Region tersimpan: " + cc,
+    bannerActual: (reg, freq, width) => "Region " + reg + (freq ? " · " + freq + " MHz" : "") + (width ? " · lebar " + width + " MHz" : ""),
     chipset: "Chipset Wi-Fi",
     regDomain: "Reg Domain Aktif (phy#0)",
     wifiNet: "Jaringan Wi-Fi",
     freqChan: "Frekuensi & Channel",
     linkSpeed: "Kecepatan Link",
     signal: "Kekuatan Sinyal",
-    unlockBtn: "Unlock 5GHz",
+    unlockBtn: "Unlock 5GHz (US)",
     unlockBusy: "Mengalihkan ke US...",
     unlockDone: "Tersambung di wilayah US",
     tabHome: "Beranda",
@@ -617,6 +716,8 @@ const I18N = {
     bootRuntime: "Preferensi Tersimpan",
     restartWifi: "Restart Wi-Fi",
     refreshStatus: "Perbarui Status",
+    refreshBusy: "Memperbarui...",
+    restartBusy: "Me-restart...",
     logsEmpty: "Belum ada log.",
     toastLogsRefreshed: "Log diperbarui",
     toastLogsCleared: "Log dihapus",
@@ -632,12 +733,16 @@ const I18N = {
     repo: "Repositori",
     targetCfg: "Target Konfigurasi",
     resetBtn: "Reset ke Bawaan (Auto)",
+    resetBusy: "Mereset...",
+    repoBusy: "Membuka GitHub...",
     noteSaved: (cc) => "Tersimpan: " + cc + " (diterapkan saat boot).",
     noteDefault: "Mode bawaan (Auto / tanpa override).",
     noteErr: (e) => "Error root shell: " + e,
     toastRefreshed: "Status diperbarui",
-    toastApplying: (cc) => (cc === "ID" || cc === "DISABLED") ? "Mereset ke bawaan..." : "Mengalihkan ke " + cc + "...",
-    toastRestart: "Me-restart Wi-Fi..."
+    toastApplying: (cc) => cc === "DISABLED" ? "Mereset ke bawaan..." : "Mengalihkan ke " + cc + "...",
+    toastRestart: "Me-restart Wi-Fi...",
+    operationRunning: "Operasi masih berjalan; kontrol tetap dikunci",
+    operationFailed: "Operasi gagal"
   }
 };
 
@@ -650,134 +755,36 @@ function tf(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key];
 }
 
-function updateStateStrings() {
-  const isStock = lastSavedCC === "ID" || lastSavedCC === "DISABLED";
-  $("bStatus").textContent = lastConnected ? t("active") : t("disconnected");
-  if (!lastConnected) $("ssid").textContent = t("disconnected");
-  $("ccNote").textContent = isStock ? t("noteDefault") : tf("noteSaved")(lastSavedCC);
-  $("bSub").textContent = isStock ? t("bannerStock") : tf("bannerRegion")(lastSavedCC);
-}
-
-function applyLang() {
-  document.documentElement.lang = currentLang;
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
-    if (key === "unlockBtn" && isBusy) return;
-    el.textContent = t(key);
-  });
-  updateStateStrings();
-  if (hasRenderedLogs) renderLogs(lastLogsRaw, true);
-}
-
-function setLang(val) {
-  currentLang = val === "id" ? "id" : "en";
-  localStorage.setItem("sweet5g_lang", currentLang);
-  applyLang();
-}
-
-function setTheme(val) {
-  localStorage.setItem("sweet5g_theme", val);
-  if (val === "system") {
-    document.documentElement.removeAttribute("data-theme");
-  } else {
-    document.documentElement.setAttribute("data-theme", val);
-  }
-}
-
-function showToast(msg) {
-  const el = $("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
-}
-
-function switchTab(id, btn) {
-  document.querySelectorAll(".tab").forEach((tab) => tab.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-  $("tab-" + id).classList.add("active");
-  btn.classList.add("active");
-  if (id === "logs") refreshLogs(false);
-}
-
-function setBusy(busy) {
-  isBusy = busy;
-  document.querySelectorAll("[data-lockable]").forEach((btn) => {
-    btn.disabled = busy;
-  });
-}
-
-function initKsuNative() {
-  if (typeof ksu === "undefined") return;
+function storageGet(key) {
   try {
-    if (typeof ksu.enableEdgeToEdge === "function") ksu.enableEdgeToEdge(true);
-    if (typeof ksu.fullScreen === "function") ksu.fullScreen(true);
-  } catch (_) {}
-  try {
-    if (typeof ksu.moduleInfo === "function") {
-      const raw = ksu.moduleInfo();
-      const info = typeof raw === "string" ? JSON.parse(raw) : raw;
-      if (info && info.moduleDir) {
-        MODDIR = String(info.moduleDir).replace(/\/+$/, "");
-        LOGFILE = MODDIR + "/exec.log";
-      }
-      if (info && info.version && info.versionCode) {
-        appVer = String(info.version).trim() + " (" + String(info.versionCode).trim() + ")";
-        hasNativeVer = true;
-        const el = $("modVer");
-        if (el) el.textContent = t("modVer");
-      }
-    }
-  } catch (_) {}
-}
-
-function rawExec(cmd, timeoutMs = 4000) {
-  return new Promise((resolve) => {
-    if (typeof ksu === "undefined" || typeof ksu.exec !== "function") {
-      resolve({ errno: -1, stdout: "", stderr: "ksu bridge not found" });
-      return;
-    }
-    const cb = "ksu_cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    let settled = false;
-    const finish = (res) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      delete window[cb];
-      resolve(res);
-    };
-    const timer = setTimeout(() => finish({ errno: -1, stdout: "", stderr: "timeout" }), timeoutMs);
-
-    window[cb] = (errno, stdout, stderr) => {
-      finish({ errno: Number(errno), stdout: stdout || "", stderr: stderr || "" });
-    };
-
-    try {
-      const res = ksu.exec(cmd, "{}", cb);
-      if (typeof res === "string") {
-        finish({ errno: 0, stdout: res, stderr: "" });
-      }
-      return;
-    } catch (_) {}
-
-    try {
-      ksu.exec(cmd, cb);
-    } catch (e) {
-      finish({ errno: -1, stdout: "", stderr: String(e) });
-    }
-  });
-}
-
-async function execB64(cmd) {
-  const res = await rawExec("(" + PATH_EXPORT + cmd + ") 2>/dev/null | base64 | tr -d '\\r\\n'");
-  if (res.errno !== 0 || !res.stdout) return res;
-  try {
-    const bin = atob(res.stdout.trim());
-    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-    return { errno: 0, stdout: new TextDecoder().decode(bytes), stderr: res.stderr };
+    return localStorage.getItem(key);
   } catch (_) {
-    return res;
+    return null;
   }
+}
+
+function storageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (_) {}
+}
+
+function shellQuote(value) {
+  return "'" + String(value).replace(/'/g, "'\\''") + "'";
+}
+
+function coreCmd(args) {
+  return "sh " + shellQuote(MODDIR + "/wifictl.sh") + " " + args;
+}
+
+function parseKeyValue(text) {
+  const out = {};
+  String(text || "").split(/\r?\n/).forEach((line) => {
+    const idx = line.indexOf("=");
+    if (idx <= 0) return;
+    out[line.slice(0, idx)] = line.slice(idx + 1);
+  });
+  return out;
 }
 
 function freqToChan(mhz) {
@@ -789,7 +796,7 @@ function freqToChan(mhz) {
   return "";
 }
 
-function formatRate(raw) {
+function formatRate(raw, width) {
   if (!raw || raw === "-") return "-";
   const mb = raw.match(/([0-9.]+)\s*(?:MBit\/s|Mbps)/i);
   const mcs = raw.match(/VHT-MCS\s*(\d+)/i) || raw.match(/MCS\s*(\d+)/i);
@@ -798,124 +805,222 @@ function formatRate(raw) {
   const parts = [];
   if (mb) parts.push(mb[1] + " Mbps");
   if (bw) parts.push(bw[1]);
+  else if (width) parts.push(width + "MHz");
   if (mcs) parts.push("MCS " + mcs[1]);
-  if (nss) parts.push(nss[1] + "x" + nss[1]);
+  if (nss) parts.push("NSS " + nss[1]);
   return parts.length ? parts.join(" · ") : raw;
 }
 
-function applyWifiFields(ssid, f, rx, tx, sig) {
-  const ch = freqToChan(f);
-  $("bStatus").textContent = t("active");
-  $("ssid").textContent = ssid;
-  $("freq").textContent = f && f !== "-" ? (f + " MHz" + (ch ? " (" + ch + ")" : "")) : "-";
-  $("rxSpeed").textContent = formatRate(rx);
-  $("txSpeed").textContent = formatRate(tx);
-  $("sig").textContent = sig || "-";
-}
-
-function parseIwLink(out) {
-  const get = (re) => {
-    const m = out.match(re);
-    return m ? m[1].trim() : "-";
-  };
-  const ssid = get(/SSID:\s*(.+)/);
-  if (ssid === "-") return false;
-  applyWifiFields(
-    ssid,
-    get(/freq:\s*([0-9.]+)/),
-    get(/rx bitrate:\s*([^\n]+)/),
-    get(/tx bitrate:\s*([^\n]+)/),
-    get(/signal:\s*([^\n]+)/)
-  );
-  return true;
-}
-
-function parseCmdStatus(out) {
-  const qm = out.match(/WifiInfo:[^\n]*SSID:\s*"([^"]+)"/) || out.match(/Wifi is connected to "([^"]+)"/);
-  const um = !qm ? out.match(/WifiInfo:[^\n]*SSID:\s*([^,\n]+)/) : null;
-  const ssid = qm ? qm[1].trim() : (um ? um[1].trim() : "");
-  if (!ssid || ssid === "<unknown ssid>" || ssid === '""') return false;
-
-  const fm = out.match(/Frequency:\s*([0-9]+)\s*MHz/i);
-  const rxm = out.match(/Rx Link speed:\s*([0-9.]+)\s*Mbps/i) || out.match(/Link speed:\s*([0-9.]+)\s*Mbps/i);
-  const txm = out.match(/Tx Link speed:\s*([0-9.]+)\s*Mbps/i) || out.match(/Link speed:\s*([0-9.]+)\s*Mbps/i);
-  const rssi = out.match(/RSSI:\s*(-?[0-9]+)/i);
-
-  applyWifiFields(
-    ssid,
-    fm ? fm[1] : "-",
-    rxm ? rxm[1] + " Mbps" : "-",
-    txm ? txm[1] + " Mbps" : "-",
-    rssi ? rssi[1] + " dBm" : "-"
-  );
-  return true;
-}
-
-function parseWpaStatus(out) {
-  if (!/wpa_state=COMPLETED/i.test(out)) return false;
-  const sm = out.match(/^ssid=(.+)$/m);
-  if (!sm || !sm[1].trim()) return false;
-
-  const fm = out.match(/^freq=([0-9]+)/m) || out.match(/^FREQUENCY=([0-9]+)/m);
-  const sp = out.match(/^LINKSPEED=([0-9.]+)/m);
-  const rssi = out.match(/^RSSI=(-?[0-9]+)/m);
-  const spd = sp ? sp[1] + " Mbps" : "-";
-
-  applyWifiFields(
-    sm[1].trim(),
-    fm ? fm[1] : "-",
-    spd,
-    spd,
-    rssi ? rssi[1] + " dBm" : "-"
-  );
-  return true;
-}
-
-function parseReg(iwRegOut, cmdCcOut) {
-  let code = "";
-  if (iwRegOut.trim()) {
-    const phyPart = iwRegOut.split(/phy#0[^\n]*\n/)[1] || iwRegOut;
-    const cm = phyPart.match(/country\s+([A-Z0-9]{2})/);
-    if (cm && cm[1] !== "00") code = cm[1];
-  }
-  if (!code && cmdCcOut.trim()) {
-    const explicit = cmdCcOut.match(/country code:\s*([A-Z]{2})/i);
-    if (explicit) {
-      code = explicit[1].toUpperCase();
-    } else {
-      const tokens = cmdCcOut.match(/\b([A-Z]{2})\b/g) || [];
-      const hit = tokens.find((tok) => tok !== "OK" && tok !== "NA");
-      if (hit) code = hit;
-    }
-  }
-  $("reg").textContent = code || "-";
-}
-
-function parseVersion(propOut) {
-  const v = (propOut.match(/^version=(.+)$/m) || [])[1];
-  const vc = (propOut.match(/^versionCode=(.+)$/m) || [])[1];
-  if (v && vc) {
-    const next = v.trim() + " (" + vc.trim() + ")";
-    if (next !== appVer) {
-      appVer = next;
-      const el = $("modVer");
-      if (el) el.textContent = t("modVer");
-    }
-  }
-}
-
 function highlightCC(cc) {
-  document.querySelectorAll("#ccGrid button").forEach((b) => {
-    b.classList.toggle("active", b.dataset.cc === cc);
+  ccBtns.forEach((btn) => {
+    const active = btn.dataset.cc === cc;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
   });
 }
 
-function getSection(text, startTag, endTag) {
-  const s = text.indexOf(startTag);
-  if (s === -1) return "";
-  const from = s + startTag.length;
-  const e = endTag ? text.indexOf(endTag, from) : -1;
-  return (e === -1 ? text.slice(from) : text.slice(from, e)).trim();
+function updateBanner() {
+  const saved = VALID_CC.has(lastStatus.saved) ? lastStatus.saved : "US";
+  const reg = lastStatus.reg || "unknown";
+  const connected = lastStatus.connected === "1";
+  const freq = Number(lastStatus.freq_mhz || 0);
+  const width = Number(lastStatus.width_mhz || 0);
+
+  els.ccNote.textContent = saved === "DISABLED" ? t("noteDefault") : tf("noteSaved")(saved);
+
+  if (saved === "DISABLED") {
+    els.bStatus.textContent = connected ? t("active") : t("disconnected");
+    els.bSub.textContent = t("bannerStock") + " · " + reg;
+    return;
+  }
+  if (!connected) {
+    els.bStatus.textContent = t("disconnected");
+    els.bSub.textContent = tf("bannerSaved")(saved);
+    return;
+  }
+  if (reg !== saved) {
+    els.bStatus.textContent = t("mismatch");
+    els.bSub.textContent = tf("bannerActual")(reg, freq || "", width || "");
+    return;
+  }
+  if (freq >= 5000 && width === 80) {
+    els.bStatus.textContent = t("active");
+    els.bSub.textContent = tf("bannerRegion")(reg);
+    return;
+  }
+  els.bStatus.textContent = t("partial");
+  els.bSub.textContent = tf("bannerActual")(reg, freq || "", width || "");
+}
+
+function applyStatus(status) {
+  lastStatus = Object.assign({}, lastStatus, status || {});
+  if (!VALID_CC.has(lastStatus.saved)) lastStatus.saved = "US";
+
+  if (lastStatus.version && lastStatus.version_code) {
+    appVer = lastStatus.version + " (" + lastStatus.version_code + ")";
+    els.modVer.textContent = t("modVer");
+  }
+  if (lastStatus.author) els.authorName.textContent = lastStatus.author;
+
+  highlightCC(lastStatus.saved);
+  els.reg.textContent = lastStatus.reg || "-";
+
+  if (lastStatus.connected === "1") {
+    const freq = lastStatus.freq_mhz || "";
+    const ch = freqToChan(freq);
+    els.ssid.textContent = lastStatus.ssid || "-";
+    els.freq.textContent = freq ? freq + " MHz" + (ch ? " (" + ch + ")" : "") + (lastStatus.width_mhz ? " · " + lastStatus.width_mhz + " MHz width" : "") : "-";
+    els.rxSpeed.textContent = formatRate(lastStatus.rx, lastStatus.width_mhz);
+    els.txSpeed.textContent = formatRate(lastStatus.tx, lastStatus.width_mhz);
+    els.sig.textContent = lastStatus.signal || "-";
+  } else {
+    els.ssid.textContent = t("disconnected");
+    els.freq.textContent = "-";
+    els.rxSpeed.textContent = "-";
+    els.txSpeed.textContent = "-";
+    els.sig.textContent = "-";
+  }
+  updateBanner();
+}
+
+function applyLang() {
+  document.documentElement.lang = currentLang;
+  i18nEls.forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (el.parentElement && el.parentElement.classList.contains("loading")) return;
+    el.textContent = t(key);
+  });
+  applyStatus(lastStatus);
+  if (hasRenderedLogs) renderLogs(lastLogsRaw, true);
+}
+
+function setLang(val) {
+  currentLang = val === "id" ? "id" : "en";
+  storageSet("sweet5g_lang", currentLang);
+  applyLang();
+}
+
+function setTheme(val) {
+  const theme = ["system", "dark", "light"].includes(val) ? val : "system";
+  storageSet("sweet5g_theme", theme);
+  if (theme === "system") {
+    document.documentElement.removeAttribute("data-theme");
+  } else {
+    document.documentElement.setAttribute("data-theme", theme);
+  }
+  els.themeSel.value = theme;
+}
+
+function showToast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
+}
+
+function switchTab(id, btn) {
+  activeTab = id;
+  tabEls.forEach((tab) => tab.classList.remove("active"));
+  navBtns.forEach((navBtn) => {
+    navBtn.classList.remove("active");
+    navBtn.setAttribute("aria-selected", "false");
+  });
+  $("tab-" + id).classList.add("active");
+  btn.classList.add("active");
+  btn.setAttribute("aria-selected", "true");
+  if (id === "logs" && (logsDirty || !hasRenderedLogs)) {
+    requestAnimationFrame(() => refreshLogs(false));
+  }
+}
+
+function setButtonLoading(btn, label, busy, busyKey, idleKey) {
+  btn.classList.toggle("loading", busy);
+  btn.setAttribute("aria-busy", busy ? "true" : "false");
+  label.textContent = t(busy ? busyKey : idleKey);
+}
+
+function setIconLoading(btn, busy) {
+  if (!btn) return;
+  btn.classList.toggle("loading", busy);
+  btn.setAttribute("aria-busy", busy ? "true" : "false");
+  btn.disabled = busy;
+}
+
+function setBusy(busy) {
+  isBusy = busy;
+  lockableEls.forEach((el) => {
+    el.disabled = busy;
+  });
+}
+
+function initKsuNative() {
+  if (typeof ksu === "undefined") return;
+  try {
+    if (typeof ksu.enableEdgeToEdge === "function") ksu.enableEdgeToEdge(true);
+  } catch (_) {}
+  try {
+    if (typeof ksu.moduleInfo !== "function") return;
+    const raw = ksu.moduleInfo();
+    const info = typeof raw === "string" ? JSON.parse(raw) : raw;
+    if (info && info.moduleDir) {
+      const candidate = String(info.moduleDir).replace(/\/+$/, "");
+      if (/^\/data\/adb\/modules\/[A-Za-z0-9._-]+$/.test(candidate)) {
+        MODDIR = candidate;
+        LOGFILE = MODDIR + "/exec.log";
+      }
+    }
+    if (info && info.version && info.versionCode) {
+      appVer = String(info.version).trim() + " (" + String(info.versionCode).trim() + ")";
+      els.modVer.textContent = t("modVer");
+    }
+  } catch (_) {}
+}
+
+// Paint busy feedback before a bridge call can block the WebView.
+function yieldForPaint() {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0)));
+  });
+}
+
+// Serialize bridge calls; concurrent root shells make the WebView feel frozen.
+function rawExec(cmd, timeoutMs = 8000) {
+  const run = () => rawExecOnce(cmd, timeoutMs);
+  const result = execQueue.then(run, run);
+  execQueue = result.then(() => undefined, () => undefined);
+  return result;
+}
+
+function rawExecOnce(cmd, timeoutMs = 8000) {
+  return new Promise((resolve) => {
+    if (typeof ksu === "undefined" || typeof ksu.exec !== "function") {
+      resolve({ errno: -1, stdout: "", stderr: "ksu bridge not found" });
+      return;
+    }
+    const cb = "ksu_cb_" + Date.now() + "_" + Math.floor(Math.random() * 1000000);
+    let settled = false;
+    const finish = (res) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      delete window[cb];
+      resolve(res);
+    };
+    const timer = setTimeout(() => finish({ errno: -1, stdout: "", stderr: "timeout" }), timeoutMs);
+    window[cb] = (errno, stdout, stderr) => {
+      finish({ errno: Number(errno), stdout: stdout || "", stderr: stderr || "" });
+    };
+    try {
+      const res = ksu.exec(cmd, "{}", cb);
+      if (typeof res === "string") finish({ errno: 0, stdout: res, stderr: "" });
+      return;
+    } catch (_) {}
+    try {
+      ksu.exec(cmd, cb);
+    } catch (e) {
+      finish({ errno: -1, stdout: "", stderr: String(e) });
+    }
+  });
 }
 
 function makeChevron() {
@@ -939,17 +1044,15 @@ function renderLogs(rawText, force = false) {
   if (!force && hasRenderedLogs && nextRaw === lastLogsRaw) return;
   lastLogsRaw = nextRaw;
   hasRenderedLogs = true;
-  const list = $("logList");
-  if (!list) return;
-  list.textContent = "";
 
-  const lines = lastLogsRaw.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const lines = lastLogsRaw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(-50);
+  const fragment = document.createDocumentFragment();
+
   if (!lines.length) {
     const empty = document.createElement("div");
     empty.className = "log-empty";
     empty.textContent = t("logsEmpty");
-    list.appendChild(empty);
-    return;
+    fragment.appendChild(empty);
   }
 
   for (let i = lines.length - 1; i >= 0; i--) {
@@ -967,26 +1070,21 @@ function renderLogs(rawText, force = false) {
 
       const head = document.createElement("div");
       head.className = "log-head";
-
       const actEl = document.createElement("div");
       actEl.className = "log-action";
       actEl.textContent = action;
 
       const badges = document.createElement("div");
       badges.className = "log-badges";
-
       const srcBadge = document.createElement("span");
       srcBadge.className = "badge badge-src";
       srcBadge.textContent = src;
-
       const stBadge = document.createElement("span");
       stBadge.className = "badge " + (status === "ERR" ? "badge-err" : "badge-ok");
       stBadge.textContent = status;
-
       badges.appendChild(srcBadge);
       badges.appendChild(stBadge);
       if (rawTrace) badges.appendChild(makeChevron());
-
       head.appendChild(actEl);
       head.appendChild(badges);
       row.appendChild(head);
@@ -997,7 +1095,6 @@ function renderLogs(rawText, force = false) {
         detEl.textContent = detail;
         row.appendChild(detEl);
       }
-
       const timeEl = document.createElement("div");
       timeEl.className = "log-time";
       timeEl.textContent = ts;
@@ -1005,11 +1102,13 @@ function renderLogs(rawText, force = false) {
 
       if (rawTrace) {
         row.classList.add("expandable");
+        row.setAttribute("role", "button");
+        row.setAttribute("tabindex", "0");
+        row.setAttribute("aria-expanded", "false");
         const pre = document.createElement("pre");
         pre.className = "log-raw";
         pre.textContent = rawTrace;
         row.appendChild(pre);
-        row.addEventListener("click", () => row.classList.toggle("expanded"));
       }
     } else {
       const detEl = document.createElement("div");
@@ -1017,286 +1116,265 @@ function renderLogs(rawText, force = false) {
       detEl.textContent = lines[i];
       row.appendChild(detEl);
     }
-
-    list.appendChild(row);
+    fragment.appendChild(row);
   }
+
+  els.logList.textContent = "";
+  els.logList.appendChild(fragment);
 }
 
 async function refreshLogs(showMsg = false) {
+  if (logsInFlight) return logsInFlight;
+  const generation = ++logsGeneration;
   const btn = $("logRefBtn");
-  if (btn && showMsg) {
-    btn.classList.remove("spin-once");
-    void btn.offsetWidth;
-    btn.classList.add("spin-once");
-  }
-  const res = await execB64("tail -n 100 " + LOGFILE + " || true");
-  if (res.errno === 0 || res.stdout) {
-    renderLogs(res.stdout);
-    if (showMsg) showToast(t("toastLogsRefreshed"));
+  if (btn && showMsg) setIconLoading(btn, true);
+  logsInFlight = (async () => {
+    await yieldForPaint();
+    const res = await rawExec(PATH_EXPORT + "tail -n 100 " + shellQuote(LOGFILE) + " 2>/dev/null || true", 8000);
+    if (generation === logsGeneration && (res.errno === 0 || res.stdout)) {
+      renderLogs(res.stdout);
+      logsDirty = false;
+      if (showMsg) showToast(t("toastLogsRefreshed"));
+    }
+    return res;
+  })();
+  try {
+    return await logsInFlight;
+  } finally {
+    logsInFlight = null;
+    if (btn && showMsg) setIconLoading(btn, false);
   }
 }
 
 async function clearLogs() {
   if (isBusy) return;
-  const res = await rawExec(PATH_EXPORT + ": > " + LOGFILE);
-  if (res.errno !== 0) {
-    showToast(tf("noteErr")(res.stderr || "command failed"));
-    return;
-  }
-  renderLogs("");
-  showToast(t("toastLogsCleared"));
-}
-
-async function refreshAll(includeLogs = true) {
-  const cmds = [
-    "echo '===IW_LINK==='",
-    "IW_L=$(iw dev wlan0 link 2>/dev/null || true); printf '%s\\n' \"$IW_L\"",
-    "echo '===CMD_STATUS==='",
-    "case \"$IW_L\" in *'SSID:'*) ;; *) cmd wifi status || true ;; esac",
-    "echo '===WPA_STATUS==='",
-    "case \"$IW_L\" in *'SSID:'*) ;; *) wpa_cli -i wlan0 status || true; wpa_cli -i wlan0 signal_poll || true ;; esac",
-    "echo '===IW_REG==='",
-    "IW_R=$(iw reg get 2>/dev/null || true); printf '%s\\n' \"$IW_R\"",
-    "echo '===CMD_CC==='",
-    "IW_C=$(printf '%s\\n' \"$IW_R\" | awk '/phy#0/{f=1} f&&/country/{sub(/:/,\"\",$2);print $2;exit} /country/&&!g{sub(/:/,\"\",$2);g=$2} END{if(!f&&g)print g}'); if [ -z \"$IW_C\" ] || [ \"$IW_C\" = '00' ]; then cmd wifi get-country-code || true; wpa_cli -i wlan0 get country || true; fi",
-    "echo '===CONF==='",
-    "cat " + MODDIR + "/country.conf || echo US"
-  ];
-  if (!hasNativeVer) {
-    cmds.push("echo '===PROP==='", "grep -E '^(version|versionCode)=' " + MODDIR + "/module.prop || true");
-  }
-  if (includeLogs) {
-    cmds.push("echo '===LOGS==='", "tail -n 100 " + LOGFILE + " || true");
-  }
-
-  const res = await execB64(cmds.join("; "));
-  if (res.errno !== 0 && !res.stdout) {
-    $("ccNote").textContent = tf("noteErr")(res.stderr || "check WebUI permissions");
-    return false;
-  }
-
-  const out = res.stdout;
-  const iwLink = getSection(out, "===IW_LINK===", "===CMD_STATUS===");
-  const cmdStatus = getSection(out, "===CMD_STATUS===", "===WPA_STATUS===");
-  const wpaStatus = getSection(out, "===WPA_STATUS===", "===IW_REG===");
-  const iwReg = getSection(out, "===IW_REG===", "===CMD_CC===");
-  const cmdCc = getSection(out, "===CMD_CC===", "===CONF===");
-  const confEnd = !hasNativeVer ? "===PROP===" : (includeLogs ? "===LOGS===" : null);
-  const confPart = getSection(out, "===CONF===", confEnd) || "US";
-  const propPart = hasNativeVer ? "" : getSection(out, "===PROP===", includeLogs ? "===LOGS===" : null);
-  const logsPart = includeLogs ? getSection(out, "===LOGS===", null) : null;
-
-  if (propPart) parseVersion(propPart);
-  if (includeLogs) renderLogs(logsPart);
-
-  let connected = false;
-  if (iwLink.includes("SSID:")) {
-    connected = parseIwLink(iwLink);
-  } else if (cmdStatus) {
-    connected = parseCmdStatus(cmdStatus);
-  }
-  if (!connected && wpaStatus) {
-    connected = parseWpaStatus(wpaStatus);
-  }
-
-  if (!connected) {
-    $("freq").textContent = "-";
-    $("rxSpeed").textContent = "-";
-    $("txSpeed").textContent = "-";
-    $("sig").textContent = "-";
-  }
-
-  parseReg(iwReg, cmdCc);
-
-  const rawSaved = confPart.trim().toUpperCase();
-  const saved = VALID_CC.has(rawSaved) ? rawSaved : "US";
-  highlightCC(saved);
-  lastConnected = connected;
-  lastSavedCC = saved;
-  updateStateStrings();
-  return connected;
-}
-
-async function manualRefresh() {
-  const btn = $("refBtn");
-  if (btn) {
-    btn.classList.remove("spin-once");
-    void btn.offsetWidth;
-    btn.classList.add("spin-once");
-  }
-  await refreshAll();
-  showToast(t("toastRefreshed"));
-}
-
-async function waitReconnectAndRefresh(doneMsg) {
-  await new Promise((r) => setTimeout(r, 3800));
-  let connected = false;
-  for (let i = 0; i < 8; i++) {
-    if (await refreshAll(false)) {
-      connected = true;
-      break;
+  setBusy(true);
+  setIconLoading($("logClearBtn"), true);
+  try {
+    await yieldForPaint();
+    const res = await rawExec(PATH_EXPORT + coreCmd("clear-logs --source webui"), 10000);
+    const parsed = parseKeyValue(res.stdout);
+    if (res.errno !== 0 || parsed.result === "error") {
+      showToast(tf("noteErr")(parsed.message || res.stderr || "command failed"));
+      return;
     }
-    await new Promise((r) => setTimeout(r, 1200));
+    renderLogs("", true);
+    logsDirty = false;
+    showToast(t("toastLogsCleared"));
+  } finally {
+    setIconLoading($("logClearBtn"), false);
+    setBusy(false);
   }
-  await refreshAll(true);
-  showToast(connected ? doneMsg : t("disconnected"));
 }
 
-async function runWifiAction(cmd, doneMsg) {
-  const res = await rawExec(PATH_EXPORT + cmd);
-  if (res.errno !== 0) {
-    showToast(tf("noteErr")(res.stderr || "command failed"));
-    return false;
+async function refreshStatus() {
+  if (statusInFlight) return statusInFlight;
+  const generation = ++statusGeneration;
+  statusInFlight = (async () => {
+    await yieldForPaint();
+    const res = await rawExec(PATH_EXPORT + coreCmd("status --source webui"), 10000);
+    if (generation !== statusGeneration) return lastStatus;
+    const parsed = parseKeyValue(res.stdout);
+    if ((res.errno !== 0 && !parsed.saved) || !parsed.saved) {
+      els.ccNote.textContent = tf("noteErr")(res.stderr || "check WebUI permissions");
+      return lastStatus;
+    }
+    applyStatus(parsed);
+    return lastStatus;
+  })();
+  try {
+    return await statusInFlight;
+  } finally {
+    statusInFlight = null;
   }
-  await waitReconnectAndRefresh(doneMsg);
-  return true;
 }
 
-function traceStep(label, cmd, errMsg) {
-  return "printf '$ %s\\n' '" + label + "' >> \"$TRACE\"; OUT=$(" + cmd + " 2>&1); RC=$?; [ -n \"$OUT\" ] && printf '%s\\n' \"$OUT\" >> \"$TRACE\"" + (errMsg ? "; [ $RC -ne 0 ] && ERR=\"${ERR:+$ERR; }" + errMsg + "\"" : "");
+async function manualRefresh(event) {
+  const btn = event && event.currentTarget ? event.currentTarget : $("refBtn");
+  const isRegionRefresh = btn === els.regionRefBtn;
+  if (btn && btn.classList.contains("icon-btn")) setIconLoading(btn, true);
+  if (isRegionRefresh) {
+    btn.disabled = true;
+    setButtonLoading(btn, els.refreshLabel, true, "refreshBusy", "refreshStatus");
+  }
+  try {
+    await refreshStatus();
+    showToast(t("toastRefreshed"));
+  } finally {
+    if (isRegionRefresh) {
+      setButtonLoading(btn, els.refreshLabel, false, "refreshBusy", "refreshStatus");
+      btn.disabled = false;
+    } else if (btn && btn.classList.contains("icon-btn")) {
+      setIconLoading(btn, false);
+    }
+  }
 }
 
-function buildLogTail(actionLabel, detailExpr) {
-  return [
-    "TS=$(date '+%Y-%m-%d %H:%M:%S')",
-    "ST='OK'",
-    "DETAIL=" + detailExpr,
-    "[ -n \"$ERR\" ] && ST='ERR' && DETAIL=\"$ERR ($DETAIL)\"",
-    "RAW=$(awk '{gsub(/ \\| /, \" / \"); gsub(/\\r/, \"\"); printf \"%s%s\", (NR>1?\"\\\\n\":\"\"), $0}' \"$TRACE\" 2>/dev/null)",
-    "rm -f \"$TRACE\"",
-    "printf '%s | WEBUI | " + actionLabel + " | %s | %s | %s\\n' \"$TS\" \"$ST\" \"$DETAIL\" \"$RAW\" >> " + LOGFILE,
-    "tail -n 200 " + LOGFILE + " > " + LOGFILE + ".tmp.$$ 2>/dev/null && mv " + LOGFILE + ".tmp.$$ " + LOGFILE
-  ].join("; ");
+async function waitForCoreUnlock() {
+  const deadline = Date.now() + 60000;
+  while (Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    const status = await refreshStatus();
+    if (status.lock_active !== "1") return true;
+  }
+  return false;
 }
 
-function buildWifiCmd(cc, actionLabel) {
-  const off = "cmd wifi set-wifi-enabled disabled || svc wifi disable";
-  const on = "cmd wifi set-wifi-enabled enabled || svc wifi enable";
-  const regRead = "REG=$(iw reg get 2>/dev/null | awk '/phy#0/{f=1} f&&/country/{sub(/:/,\"\",$2);print $2;exit} /country/&&!g{sub(/:/,\"\",$2);g=$2} END{if(!f&&g)print g}'); if [ -z \"$REG\" ] || [ \"$REG\" = '00' ]; then REG=$(cmd wifi get-country-code 2>/dev/null | awk '{for(i=1;i<=NF;i++)if($i~/^[A-Z][A-Z]$/){print $i;exit}}'); fi";
-  const init = "TRACE=" + MODDIR + "/.trace.$$; ERR=''; trap 'rm -f \"$TRACE\"' EXIT INT TERM; printf '$ printf %s > " + MODDIR + "/country.conf\\n' '" + cc + "' > \"$TRACE\"";
-  const steps = (cc === "ID" || cc === "DISABLED")
-    ? [
-        init,
-        traceStep("cmd wifi force-country-code disabled", "cmd wifi force-country-code disabled", "force-country-code disable failed"),
-        traceStep(off, off, "wifi disable failed"),
-        "sleep 2",
-        traceStep(on, on, "wifi enable failed"),
-        "sleep 1",
-        regRead,
-        "printf 'result: reg=%s\\n' \"${REG:-unknown}\" >> \"$TRACE\""
-      ]
-    : [
-        init,
-        traceStep(off, off, "wifi disable failed"),
-        "sleep 2",
-        traceStep("cmd wifi force-country-code enabled " + cc, "cmd wifi force-country-code enabled " + cc, "force-country-code failed"),
-        traceStep(on, on, "wifi enable failed"),
-        "sleep 2",
-        traceStep("cmd wifi force-country-code enabled " + cc, "cmd wifi force-country-code enabled " + cc, ""),
-        traceStep("wpa_cli -i wlan0 driver COUNTRY " + cc, "wpa_cli -i wlan0 driver COUNTRY " + cc, ""),
-        regRead,
-        "printf 'result: reg=%s\\n' \"${REG:-unknown}\" >> \"$TRACE\""
-      ];
-  const logCmd = buildLogTail(actionLabel, "\"country.conf=" + cc + ", reg=${REG:-unknown}\"");
-  return "printf '" + cc + "\\n' > " + MODDIR + "/country.conf && (" + steps.join("; ") + "; " + logCmd + ") >/dev/null 2>&1 &";
+async function runCoreAction(args, doneMsg) {
+  await yieldForPaint();
+  const res = await rawExec(PATH_EXPORT + coreCmd(args), 30000);
+  logsDirty = true;
+  // A bridge timeout does not kill the core; keep controls locked until it exits.
+  if (res.stderr === "timeout") {
+    showToast(t("operationRunning"));
+    const unlocked = await waitForCoreUnlock();
+    if (activeTab === "logs") await refreshLogs(false);
+    if (!unlocked) {
+      return { ok: false, keepBusy: true };
+    }
+    showToast(t("operationFailed"));
+    return { ok: false, keepBusy: false };
+  }
+
+  const parsed = parseKeyValue(res.stdout);
+  if (parsed.saved) {
+    applyStatus(parsed);
+  } else if (res.errno === 0) {
+    await refreshStatus();
+  }
+  if (activeTab === "logs") await refreshLogs(false);
+
+  if (res.errno !== 0 || parsed.result === "error" || !parsed.result) {
+    showToast(parsed.message || tf("noteErr")(res.stderr || t("operationFailed")));
+    return { ok: false, keepBusy: false };
+  }
+  showToast(doneMsg || parsed.message || t("toastRefreshed"));
+  return { ok: true, keepBusy: false };
 }
 
 async function unlock5GHz() {
   if (isBusy) return;
   setBusy(true);
-  const btn = $("unlockBtn");
-  const lbl = $("unlockLabel");
-  btn.classList.add("loading");
-  lbl.textContent = t("unlockBusy");
+  setButtonLoading(els.unlockBtn, els.unlockLabel, true, "unlockBusy", "unlockBtn");
   showToast(t("unlockBusy"));
+  let result = { keepBusy: false };
   try {
-    await runWifiAction(buildWifiCmd("US", "Unlock 5GHz (US)"), t("unlockDone"));
+    result = await runCoreAction("apply US --source webui --save", t("unlockDone"));
   } finally {
-    btn.classList.remove("loading");
-    lbl.textContent = t("unlockBtn");
-    setBusy(false);
+    setButtonLoading(els.unlockBtn, els.unlockLabel, false, "unlockBusy", "unlockBtn");
+    if (!result.keepBusy) setBusy(false);
   }
 }
 
-async function setCountry(cc) {
+async function setCountry(cc, sourceBtn) {
   if (isBusy || !VALID_CC.has(cc)) return;
   setBusy(true);
   highlightCC(cc);
+  const btn = sourceBtn || (cc === "DISABLED"
+    ? els.resetBtn
+    : ccBtns.find((candidate) => candidate.dataset.cc === cc));
+  if (btn === els.resetBtn) {
+    setButtonLoading(btn, els.resetLabel, true, "resetBusy", "resetBtn");
+  } else if (btn) {
+    btn.classList.add("loading");
+    btn.setAttribute("aria-busy", "true");
+  }
   showToast(tf("toastApplying")(cc));
-  const label = cc === "DISABLED" ? "Reset Region (Auto)" : (cc === "ID" ? "Reset Region (ID)" : "Set Region (" + cc + ")");
+  let result = { keepBusy: false };
   try {
-    await runWifiAction(buildWifiCmd(cc, label), t("toastRefreshed"));
+    const args = cc === "DISABLED"
+      ? "reset --source webui --save"
+      : "apply " + cc + " --source webui --save";
+    result = await runCoreAction(args, t("toastRefreshed"));
   } finally {
-    setBusy(false);
+    if (btn === els.resetBtn) {
+      setButtonLoading(btn, els.resetLabel, false, "resetBusy", "resetBtn");
+    } else if (btn) {
+      btn.classList.remove("loading");
+      btn.setAttribute("aria-busy", "false");
+    }
+    if (!result.keepBusy) setBusy(false);
   }
 }
 
 async function toggleWifi() {
   if (isBusy) return;
   setBusy(true);
+  setButtonLoading(els.restartBtn, els.restartLabel, true, "restartBusy", "restartWifi");
   showToast(t("toastRestart"));
+  let result = { keepBusy: false };
   try {
-    const off = "cmd wifi set-wifi-enabled disabled || svc wifi disable";
-    const on = "cmd wifi set-wifi-enabled enabled || svc wifi enable";
-    const steps = [
-      "TRACE=" + MODDIR + "/.trace.$$; ERR=''; trap 'rm -f \"$TRACE\"' EXIT INT TERM; : > \"$TRACE\"",
-      traceStep(off, off, "wifi disable failed"),
-      "sleep 2",
-      traceStep(on, on, "wifi enable failed")
-    ];
-    const logCmd = buildLogTail("Restart Wi-Fi", "\"Wi-Fi restarted\"");
-    const cmd = "(" + steps.join("; ") + "; " + logCmd + ") >/dev/null 2>&1 &";
-    await runWifiAction(cmd, t("toastRefreshed"));
+    result = await runCoreAction("restart --source webui", t("toastRefreshed"));
   } finally {
-    setBusy(false);
+    setButtonLoading(els.restartBtn, els.restartLabel, false, "restartBusy", "restartWifi");
+    if (!result.keepBusy) setBusy(false);
   }
 }
 
-async function openRepo(e) {
-  e.preventDefault();
-  const url = "https://github.com/Elcapitanoe/5ghz-unlocker";
-  const res = await rawExec(PATH_EXPORT + 'am start -a android.intent.action.VIEW -d "' + url + '" >/dev/null 2>&1');
-  if (res.errno !== 0) {
-    window.open(url, "_blank", "noopener");
+async function openRepo(event) {
+  event.preventDefault();
+  if (els.repoLink.classList.contains("loading")) return;
+  els.repoLink.classList.add("loading");
+  els.repoLink.setAttribute("aria-busy", "true");
+  els.repoLabel.textContent = t("repoBusy");
+  try {
+    await yieldForPaint();
+    const url = "https://github.com/Elcapitanoe/5ghz-unlocker";
+    const res = await rawExec(PATH_EXPORT + "am start -a android.intent.action.VIEW -d " + shellQuote(url) + " >/dev/null 2>&1");
+    if (res.errno !== 0) window.open(url, "_blank", "noopener");
+  } finally {
+    els.repoLink.classList.remove("loading");
+    els.repoLink.setAttribute("aria-busy", "false");
+    els.repoLabel.textContent = "https://github.com/Elcapitanoe/5ghz-unlocker";
   }
+}
+
+function toggleLogRow(row) {
+  const expanded = row.classList.toggle("expanded");
+  row.setAttribute("aria-expanded", expanded ? "true" : "false");
 }
 
 function bindEvents() {
   $("refBtn").addEventListener("click", manualRefresh);
-  $("regionRefBtn").addEventListener("click", manualRefresh);
-  $("unlockBtn").addEventListener("click", unlock5GHz);
-  $("restartBtn").addEventListener("click", toggleWifi);
+  els.regionRefBtn.addEventListener("click", manualRefresh);
+  els.unlockBtn.addEventListener("click", unlock5GHz);
+  els.restartBtn.addEventListener("click", toggleWifi);
   $("logRefBtn").addEventListener("click", () => refreshLogs(true));
   $("logClearBtn").addEventListener("click", clearLogs);
-  $("resetBtn").addEventListener("click", () => setCountry("DISABLED"));
-  $("repoLink").addEventListener("click", openRepo);
-  $("langSel").addEventListener("change", (e) => setLang(e.target.value));
-  $("themeSel").addEventListener("change", (e) => setTheme(e.target.value));
+  els.resetBtn.addEventListener("click", () => setCountry("DISABLED", els.resetBtn));
+  els.repoLink.addEventListener("click", openRepo);
+  els.langSel.addEventListener("change", (event) => setLang(event.target.value));
+  els.themeSel.addEventListener("change", (event) => setTheme(event.target.value));
 
-  $("ccGrid").addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-cc]");
-    if (btn) setCountry(btn.dataset.cc);
+  $("ccGrid").addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-cc]");
+    if (btn) setCountry(btn.dataset.cc, btn);
   });
-
-  $("navBar").addEventListener("click", (e) => {
-    const btn = e.target.closest(".nav-btn[data-tab]");
+  $("navBar").addEventListener("click", (event) => {
+    const btn = event.target.closest(".nav-btn[data-tab]");
     if (btn) switchTab(btn.dataset.tab, btn);
+  });
+  els.logList.addEventListener("click", (event) => {
+    const row = event.target.closest(".log-item.expandable");
+    if (row) toggleLogRow(row);
+  });
+  els.logList.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const row = event.target.closest(".log-item.expandable");
+    if (!row) return;
+    event.preventDefault();
+    toggleLogRow(row);
   });
 }
 
 (function init() {
   initKsuNative();
-  const savedLang = localStorage.getItem("sweet5g_lang") || "en";
-  currentLang = savedLang === "id" ? "id" : "en";
-  $("langSel").value = currentLang;
+  currentLang = storageGet("sweet5g_lang") === "id" ? "id" : "en";
+  els.langSel.value = currentLang;
   applyLang();
-
-  const savedTheme = localStorage.getItem("sweet5g_theme") || "system";
-  $("themeSel").value = savedTheme;
-  setTheme(savedTheme);
-
+  setTheme(storageGet("sweet5g_theme") || "system");
   bindEvents();
-  refreshAll();
+  requestAnimationFrame(() => refreshStatus());
 })();
 </script>
 </body>
