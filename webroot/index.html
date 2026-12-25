@@ -8,38 +8,38 @@
 <title>5GHz Unlocker</title>
 <style>
   :root {
-    --bg: var(--background, #0d1012);
+    --bg: var(--background, #101315);
     --surface: var(--surfaceContainer, #181c20);
-    --surface-2: var(--surfaceContainerHigh, #22272c);
-    --surface-3: var(--surfaceContainerHighest, #2b3138);
+    --surface-2: var(--surfaceContainerHigh, #21262b);
+    --surface-3: var(--surfaceContainerHighest, #2a3036);
     --outline: var(--outlineVariant, #30363d);
     --divider: var(--outlineVariant, #23282e);
-    --text: var(--onSurface, #e6e9ec);
-    --muted: var(--onSurfaceVariant, #9da5ad);
-    --pill: var(--primaryContainer, #134e59);
-    --pill-text: var(--onPrimaryContainer, #cdebf1);
-    --pill-border: rgba(126, 208, 222, 0.34);
-    --accent-ok: #5eead4;
-    --ok-bg: rgba(20, 184, 166, 0.16);
-    --ok-text: #7aece0;
-    --ok-border: rgba(94, 234, 212, 0.34);
-    --warn-bg: rgba(245, 158, 11, 0.14);
-    --warn-text: #fcd34d;
-    --warn-border: rgba(245, 158, 11, 0.36);
-    --idle-bg: #1e2429;
-    --idle-text: #d6dde3;
-    --idle-border: #323a42;
-    --noop-bg: rgba(148, 163, 184, 0.16);
-    --noop-text: #cbd5e1;
-    --noop-border: rgba(148, 163, 184, 0.28);
-    --danger: #fca5a5;
-    --danger-bg: rgba(239, 68, 68, 0.13);
-    --danger-border: rgba(248, 113, 113, 0.42);
-    --danger-strong: #f87171;
+    --text: var(--onSurface, #e4e7ea);
+    --muted: var(--onSurfaceVariant, #9aa3ab);
+    --pill: var(--primaryContainer, #263b40);
+    --pill-text: var(--onPrimaryContainer, #cde0e4);
+    --pill-border: rgba(140, 180, 188, 0.34);
+    --accent-ok: #9cc2b9;
+    --ok-bg: #1c2c29;
+    --ok-text: #b7d4cd;
+    --ok-border: rgba(156, 194, 185, 0.28);
+    --warn-bg: #2c261c;
+    --warn-text: #d6c29b;
+    --warn-border: rgba(214, 194, 155, 0.28);
+    --idle-bg: #1c2024;
+    --idle-text: #cdd4da;
+    --idle-border: #2e343b;
+    --noop-bg: #23282e;
+    --noop-text: #b0bac2;
+    --noop-border: #343b43;
+    --danger: #d9a7ac;
+    --danger-bg: #2c2022;
+    --danger-border: rgba(217, 167, 172, 0.30);
+    --danger-strong: #d9a7ac;
     --nav-bg: var(--surfaceContainer, #14171a);
-    --snack-bg: var(--inverseSurface, #e6e9ec);
-    --snack-text: var(--inverseOnSurface, #111418);
-    --scrim: rgba(0, 0, 0, 0.62);
+    --snack-bg: var(--inverseSurface, #e4e7ea);
+    --snack-text: var(--inverseOnSurface, #121518);
+    --scrim: rgba(0, 0, 0, 0.56);
     --inset-top: var(--window-inset-top, env(safe-area-inset-top, 0px));
     --inset-bottom: var(--window-inset-bottom, env(safe-area-inset-bottom, 0px));
     --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -47,107 +47,107 @@
     --radius-sm: 6px;
   }
   [data-theme="dark"] {
-    --bg: #0d1012;
+    --bg: #101315;
     --surface: #181c20;
-    --surface-2: #22272c;
-    --surface-3: #2b3138;
+    --surface-2: #21262b;
+    --surface-3: #2a3036;
     --outline: #30363d;
     --divider: #23282e;
-    --text: #e6e9ec;
-    --muted: #9da5ad;
-    --pill: #134e59;
-    --pill-text: #cdebf1;
-    --pill-border: rgba(126, 208, 222, 0.34);
-    --accent-ok: #5eead4;
-    --ok-bg: rgba(20, 184, 166, 0.16);
-    --ok-text: #7aece0;
-    --ok-border: rgba(94, 234, 212, 0.34);
-    --warn-bg: rgba(245, 158, 11, 0.14);
-    --warn-text: #fcd34d;
-    --warn-border: rgba(245, 158, 11, 0.36);
-    --idle-bg: #1e2429;
-    --idle-text: #d6dde3;
-    --idle-border: #323a42;
-    --noop-bg: rgba(148, 163, 184, 0.16);
-    --noop-text: #cbd5e1;
-    --noop-border: rgba(148, 163, 184, 0.28);
-    --danger: #fca5a5;
-    --danger-bg: rgba(239, 68, 68, 0.13);
-    --danger-border: rgba(248, 113, 113, 0.42);
-    --danger-strong: #f87171;
+    --text: #e4e7ea;
+    --muted: #9aa3ab;
+    --pill: #263b40;
+    --pill-text: #cde0e4;
+    --pill-border: rgba(140, 180, 188, 0.34);
+    --accent-ok: #9cc2b9;
+    --ok-bg: #1c2c29;
+    --ok-text: #b7d4cd;
+    --ok-border: rgba(156, 194, 185, 0.28);
+    --warn-bg: #2c261c;
+    --warn-text: #d6c29b;
+    --warn-border: rgba(214, 194, 155, 0.28);
+    --idle-bg: #1c2024;
+    --idle-text: #cdd4da;
+    --idle-border: #2e343b;
+    --noop-bg: #23282e;
+    --noop-text: #b0bac2;
+    --noop-border: #343b43;
+    --danger: #d9a7ac;
+    --danger-bg: #2c2022;
+    --danger-border: rgba(217, 167, 172, 0.30);
+    --danger-strong: #d9a7ac;
     --nav-bg: #14171a;
-    --snack-bg: #e6e9ec;
-    --snack-text: #111418;
-    --scrim: rgba(0, 0, 0, 0.62);
+    --snack-bg: #e4e7ea;
+    --snack-text: #121518;
+    --scrim: rgba(0, 0, 0, 0.56);
   }
   [data-theme="light"] {
-    --bg: #f2f4f7;
+    --bg: #f3f5f7;
     --surface: #ffffff;
-    --surface-2: #edf0f4;
-    --surface-3: #e3e8ee;
-    --outline: #cfd6de;
-    --divider: #e3e7ec;
-    --text: #14181c;
-    --muted: #525b64;
-    --pill: #cbe6ee;
-    --pill-text: #0b333d;
-    --pill-border: #8bc2d1;
-    --accent-ok: #0f766e;
-    --ok-bg: #d9f3ef;
-    --ok-text: #0c4d47;
-    --ok-border: #7ecbc2;
-    --warn-bg: #fef3c7;
-    --warn-text: #7c3f04;
-    --warn-border: #e5b85c;
-    --idle-bg: #e9edf2;
-    --idle-text: #27313b;
-    --idle-border: #cdd4dc;
-    --noop-bg: #e2e8f0;
-    --noop-text: #334155;
-    --noop-border: #cbd5e1;
-    --danger: #a61b1b;
-    --danger-bg: #fdecec;
-    --danger-border: #e8a0a0;
-    --danger-strong: #b91c1c;
+    --surface-2: #eceff2;
+    --surface-3: #e3e7ec;
+    --outline: #cfd6dc;
+    --divider: #e4e8ec;
+    --text: #1c2126;
+    --muted: #58616a;
+    --pill: #dce8eb;
+    --pill-text: #203c42;
+    --pill-border: #abc3c9;
+    --accent-ok: #466e65;
+    --ok-bg: #e1ede9;
+    --ok-text: #24473f;
+    --ok-border: #b3cfc6;
+    --warn-bg: #f4ede0;
+    --warn-text: #5b4623;
+    --warn-border: #d9c8a6;
+    --idle-bg: #e9edf0;
+    --idle-text: #2f3840;
+    --idle-border: #cdd5dc;
+    --noop-bg: #e7ebef;
+    --noop-text: #47525c;
+    --noop-border: #ced5dc;
+    --danger: #6f3036;
+    --danger-bg: #f5e9ea;
+    --danger-border: #ddb9bd;
+    --danger-strong: #873a41;
     --nav-bg: #ffffff;
-    --snack-bg: #1f2429;
-    --snack-text: #f4f6f8;
-    --scrim: rgba(15, 23, 42, 0.45);
+    --snack-bg: #23282e;
+    --snack-text: #f3f5f7;
+    --scrim: rgba(20, 26, 32, 0.42);
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: var(--background, #f2f4f7);
+      --bg: var(--background, #f3f5f7);
       --surface: var(--surfaceContainer, #ffffff);
-      --surface-2: var(--surfaceContainerHigh, #edf0f4);
-      --surface-3: var(--surfaceContainerHighest, #e3e8ee);
-      --outline: #cfd6de;
-      --divider: #e3e7ec;
-      --text: var(--onSurface, #14181c);
-      --muted: var(--onSurfaceVariant, #525b64);
-      --pill: var(--primaryContainer, #cbe6ee);
-      --pill-text: var(--onPrimaryContainer, #0b333d);
-      --pill-border: #8bc2d1;
-      --accent-ok: #0f766e;
-      --ok-bg: #d9f3ef;
-      --ok-text: #0c4d47;
-      --ok-border: #7ecbc2;
-      --warn-bg: #fef3c7;
-      --warn-text: #7c3f04;
-      --warn-border: #e5b85c;
-      --idle-bg: #e9edf2;
-      --idle-text: #27313b;
-      --idle-border: #cdd4dc;
-      --noop-bg: #e2e8f0;
-      --noop-text: #334155;
-      --noop-border: #cbd5e1;
-      --danger: #a61b1b;
-      --danger-bg: #fdecec;
-      --danger-border: #e8a0a0;
-      --danger-strong: #b91c1c;
+      --surface-2: var(--surfaceContainerHigh, #eceff2);
+      --surface-3: var(--surfaceContainerHighest, #e3e7ec);
+      --outline: #cfd6dc;
+      --divider: #e4e8ec;
+      --text: var(--onSurface, #1c2126);
+      --muted: var(--onSurfaceVariant, #58616a);
+      --pill: var(--primaryContainer, #dce8eb);
+      --pill-text: var(--onPrimaryContainer, #203c42);
+      --pill-border: #abc3c9;
+      --accent-ok: #466e65;
+      --ok-bg: #e1ede9;
+      --ok-text: #24473f;
+      --ok-border: #b3cfc6;
+      --warn-bg: #f4ede0;
+      --warn-text: #5b4623;
+      --warn-border: #d9c8a6;
+      --idle-bg: #e9edf0;
+      --idle-text: #2f3840;
+      --idle-border: #cdd5dc;
+      --noop-bg: #e7ebef;
+      --noop-text: #47525c;
+      --noop-border: #ced5dc;
+      --danger: #6f3036;
+      --danger-bg: #f5e9ea;
+      --danger-border: #ddb9bd;
+      --danger-strong: #873a41;
       --nav-bg: var(--surfaceContainer, #ffffff);
-      --snack-bg: var(--inverseSurface, #1f2429);
-      --snack-text: var(--inverseOnSurface, #f4f6f8);
-      --scrim: rgba(15, 23, 42, 0.45);
+      --snack-bg: var(--inverseSurface, #23282e);
+      --snack-text: var(--inverseOnSurface, #f3f5f7);
+      --scrim: rgba(20, 26, 32, 0.42);
     }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -272,15 +272,15 @@
     background: rgba(128, 128, 128, 0.14);
   }
   .banner.state-active .banner-icon-wrap {
-    background: rgba(20, 184, 166, 0.22);
+    background: rgba(156, 194, 185, 0.16);
     color: var(--accent-ok);
   }
   .banner.state-pending .banner-icon-wrap {
-    background: rgba(245, 158, 11, 0.22);
+    background: rgba(214, 194, 155, 0.16);
     color: var(--warn-text);
   }
   .banner.state-idle .banner-icon-wrap {
-    background: rgba(148, 163, 184, 0.18);
+    background: rgba(148, 163, 184, 0.14);
     color: var(--muted);
   }
   .banner-icon { width: 22px; height: 22px; display: none; }
@@ -349,10 +349,8 @@
   .speed-pair { display: inline-flex; align-items: baseline; gap: 5px; }
   .speed-val { color: var(--text); font-weight: 500; }
   .sig-bars { width: 20px; height: 20px; flex-shrink: 0; }
-  .sig-bars rect { fill: var(--outline); transition: fill 0.16s ease; }
-  .sig-bars rect.on { fill: var(--accent-ok); }
-  .sig-bars.weak rect.on { fill: var(--warn-text); }
-  .sig-bars.poor rect.on { fill: var(--danger-strong); }
+  .sig-bars rect { fill: var(--muted); opacity: 0.26; transition: opacity 0.16s ease; }
+  .sig-bars rect.on { fill: var(--muted); opacity: 1; }
   .action-stack {
     display: flex;
     flex-direction: column;
@@ -411,7 +409,7 @@
   .pill-btn.loading svg { display: none; }
   .cc-group {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 3px;
     width: 100%;
   }
@@ -478,14 +476,7 @@
     width: 100%;
   }
   .region-kv-label { font-size: 13.5px; color: var(--muted); min-width: 0; }
-  @media (max-width: 360px) {
-    .cc-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .cc-btn:first-child, .cc-btn:last-child { border-radius: var(--radius-sm); }
-    .cc-btn:nth-child(1) { border-top-left-radius: 16px; }
-    .cc-btn:nth-child(3) { border-top-right-radius: 16px; }
-    .cc-btn:nth-child(4) { border-bottom-left-radius: 16px; }
-    .cc-btn:nth-child(5) { border-bottom-right-radius: 16px; }
-  }
+
   select {
     font: inherit;
     background: var(--surface-2);
@@ -548,46 +539,58 @@
   .copy-btn.copied { color: var(--accent-ok); background: var(--ok-bg); }
   .copy-btn.copy-err { color: var(--danger); background: var(--danger-bg); }
   .filter-panel {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 12px;
     margin-bottom: 14px;
   }
   .filter-group {
     display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 6px;
   }
   .filter-label {
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 600;
     color: var(--muted);
     text-transform: uppercase;
-    letter-spacing: 0.35px;
-    min-width: 56px;
+    letter-spacing: 0.45px;
+    padding-left: 2px;
   }
   .chip-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    flex: 1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 3px;
+    width: 100%;
   }
   .chip {
-    border: 1px solid var(--outline);
-    background: var(--surface);
+    border: 1px solid transparent;
+    background: var(--surface-2);
     color: var(--muted);
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     min-height: 48px;
-    min-width: 48px;
-    padding: 0 14px;
+    padding: 0 8px;
     font-size: 12.5px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chip:first-child {
+    border-top-left-radius: 14px;
+    border-bottom-left-radius: 14px;
+  }
+  .chip:last-child {
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
   }
   .chip.active {
     background: var(--pill);
@@ -923,7 +926,6 @@
           <button type="button" class="cc-btn" data-cc="US" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">US</span><span class="cc-name">United States</span></button>
           <button type="button" class="cc-btn" data-cc="SG" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">SG</span><span class="cc-name">Singapore</span></button>
           <button type="button" class="cc-btn" data-cc="JP" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">JP</span><span class="cc-name">Japan</span></button>
-          <button type="button" class="cc-btn" data-cc="GB" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">GB</span><span class="cc-name">UK</span></button>
           <button type="button" class="cc-btn" data-cc="ID" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">ID</span><span class="cc-name">Indonesia</span></button>
         </div>
       </div>
@@ -1418,16 +1420,13 @@ function formatRate(raw) {
 function updateSignalIcon(signalStr) {
   const m = String(signalStr || "").match(/-?\d+/);
   let level = 0;
-  let tone = "";
   if (m) {
     const dbm = Number(m[0]);
     if (dbm >= -50) level = 4;
     else if (dbm >= -60) level = 3;
-    else if (dbm >= -70) { level = 2; tone = "weak"; }
-    else { level = 1; tone = "poor"; }
+    else if (dbm >= -70) level = 2;
+    else level = 1;
   }
-  els.sigIcon.classList.remove("weak", "poor");
-  if (tone) els.sigIcon.classList.add(tone);
   els.sigBars.forEach((bar, idx) => {
     bar.classList.toggle("on", idx < level);
   });
