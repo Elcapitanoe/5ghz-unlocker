@@ -8,75 +8,146 @@
 <title>5GHz Unlocker</title>
 <style>
   :root {
-    --bg: var(--background, #0f1113);
-    --surface: var(--surfaceContainer, #191c1f);
-    --surface-2: var(--surfaceContainerHigh, #22262a);
-    --banner: var(--secondaryContainer, #2c3d43);
-    --banner-text: var(--onSecondaryContainer, #dce8ec);
-    --pill: var(--primaryContainer, #32464d);
-    --pill-text: var(--onPrimaryContainer, #cde2e8);
-    --text: var(--onSurface, #e3e5e8);
-    --muted: var(--onSurfaceVariant, #9aa0a6);
-    --divider: var(--outlineVariant, #262a2f);
-    --danger: var(--error, #e5989b);
-    --danger-text: var(--onError, #3b1214);
-    --nav-bg: var(--surfaceContainer, #16181b);
-    --snack-bg: var(--inverseSurface, #e3e5e8);
-    --snack-text: var(--inverseOnSurface, #111418);
+    --bg: var(--background, #101315);
+    --surface: var(--surfaceContainer, #181c20);
+    --surface-2: var(--surfaceContainerHigh, #21262b);
+    --surface-3: var(--surfaceContainerHighest, #2a3036);
+    --outline: var(--outlineVariant, #30363d);
+    --divider: var(--outlineVariant, #23282e);
+    --text: var(--onSurface, #e4e7ea);
+    --muted: var(--onSurfaceVariant, #9aa3ab);
+    --pill: var(--primaryContainer, #263b40);
+    --pill-text: var(--onPrimaryContainer, #cde0e4);
+    --pill-border: rgba(140, 180, 188, 0.34);
+    --accent-ok: #9cc2b9;
+    --ok-bg: #1c2c29;
+    --ok-text: #b7d4cd;
+    --ok-border: rgba(156, 194, 185, 0.28);
+    --warn-bg: #2c261c;
+    --warn-text: #d6c29b;
+    --warn-border: rgba(214, 194, 155, 0.28);
+    --idle-bg: #1c2024;
+    --idle-text: #cdd4da;
+    --idle-border: #2e343b;
+    --noop-bg: #23282e;
+    --noop-text: #b0bac2;
+    --noop-border: #343b43;
+    --danger: #d9a7ac;
+    --danger-bg: #2c2022;
+    --danger-border: rgba(217, 167, 172, 0.30);
+    --danger-strong: #d9a7ac;
+    --nav-bg: var(--surfaceContainer, #14171a);
+    --snack-bg: var(--inverseSurface, #e4e7ea);
+    --snack-text: var(--inverseOnSurface, #121518);
+    --scrim: rgba(0, 0, 0, 0.56);
     --inset-top: var(--window-inset-top, env(safe-area-inset-top, 0px));
     --inset-bottom: var(--window-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    --radius-lg: 20px;
+    --radius-sm: 6px;
   }
   [data-theme="dark"] {
-    --bg: #0f1113;
-    --surface: #191c1f;
-    --surface-2: #22262a;
-    --banner: #2c3d43;
-    --banner-text: #dce8ec;
-    --pill: #32464d;
-    --pill-text: #cde2e8;
-    --text: #e3e5e8;
-    --muted: #9aa0a6;
-    --divider: #262a2f;
-    --danger: #e5989b;
-    --danger-text: #3b1214;
-    --nav-bg: #16181b;
-    --snack-bg: #e3e5e8;
-    --snack-text: #111418;
+    --bg: #101315;
+    --surface: #181c20;
+    --surface-2: #21262b;
+    --surface-3: #2a3036;
+    --outline: #30363d;
+    --divider: #23282e;
+    --text: #e4e7ea;
+    --muted: #9aa3ab;
+    --pill: #263b40;
+    --pill-text: #cde0e4;
+    --pill-border: rgba(140, 180, 188, 0.34);
+    --accent-ok: #9cc2b9;
+    --ok-bg: #1c2c29;
+    --ok-text: #b7d4cd;
+    --ok-border: rgba(156, 194, 185, 0.28);
+    --warn-bg: #2c261c;
+    --warn-text: #d6c29b;
+    --warn-border: rgba(214, 194, 155, 0.28);
+    --idle-bg: #1c2024;
+    --idle-text: #cdd4da;
+    --idle-border: #2e343b;
+    --noop-bg: #23282e;
+    --noop-text: #b0bac2;
+    --noop-border: #343b43;
+    --danger: #d9a7ac;
+    --danger-bg: #2c2022;
+    --danger-border: rgba(217, 167, 172, 0.30);
+    --danger-strong: #d9a7ac;
+    --nav-bg: #14171a;
+    --snack-bg: #e4e7ea;
+    --snack-text: #121518;
+    --scrim: rgba(0, 0, 0, 0.56);
   }
   [data-theme="light"] {
-    --bg: #f4f6f8;
+    --bg: #f3f5f7;
     --surface: #ffffff;
-    --surface-2: #eef1f4;
-    --banner: #d3e4ea;
-    --banner-text: #102a32;
-    --pill: #bfe0ea;
-    --pill-text: #0f303a;
-    --text: #191c1e;
-    --muted: #5e656c;
-    --divider: #e4e7eb;
-    --danger: #ba1a1a;
-    --danger-text: #ffffff;
+    --surface-2: #eceff2;
+    --surface-3: #e3e7ec;
+    --outline: #cfd6dc;
+    --divider: #e4e8ec;
+    --text: #1c2126;
+    --muted: #58616a;
+    --pill: #dce8eb;
+    --pill-text: #203c42;
+    --pill-border: #abc3c9;
+    --accent-ok: #466e65;
+    --ok-bg: #e1ede9;
+    --ok-text: #24473f;
+    --ok-border: #b3cfc6;
+    --warn-bg: #f4ede0;
+    --warn-text: #5b4623;
+    --warn-border: #d9c8a6;
+    --idle-bg: #e9edf0;
+    --idle-text: #2f3840;
+    --idle-border: #cdd5dc;
+    --noop-bg: #e7ebef;
+    --noop-text: #47525c;
+    --noop-border: #ced5dc;
+    --danger: #6f3036;
+    --danger-bg: #f5e9ea;
+    --danger-border: #ddb9bd;
+    --danger-strong: #873a41;
     --nav-bg: #ffffff;
-    --snack-bg: #22262a;
-    --snack-text: #f4f6f8;
+    --snack-bg: #23282e;
+    --snack-text: #f3f5f7;
+    --scrim: rgba(20, 26, 32, 0.42);
   }
   @media (prefers-color-scheme: light) {
     :root:not([data-theme="dark"]) {
-      --bg: var(--background, #f4f6f8);
+      --bg: var(--background, #f3f5f7);
       --surface: var(--surfaceContainer, #ffffff);
-      --surface-2: var(--surfaceContainerHigh, #eef1f4);
-      --banner: var(--secondaryContainer, #d3e4ea);
-      --banner-text: var(--onSecondaryContainer, #102a32);
-      --pill: var(--primaryContainer, #bfe0ea);
-      --pill-text: var(--onPrimaryContainer, #0f303a);
-      --text: var(--onSurface, #191c1e);
-      --muted: var(--onSurfaceVariant, #5e656c);
-      --divider: var(--outlineVariant, #e4e7eb);
-      --danger: var(--error, #ba1a1a);
-      --danger-text: var(--onError, #ffffff);
+      --surface-2: var(--surfaceContainerHigh, #eceff2);
+      --surface-3: var(--surfaceContainerHighest, #e3e7ec);
+      --outline: #cfd6dc;
+      --divider: #e4e8ec;
+      --text: var(--onSurface, #1c2126);
+      --muted: var(--onSurfaceVariant, #58616a);
+      --pill: var(--primaryContainer, #dce8eb);
+      --pill-text: var(--onPrimaryContainer, #203c42);
+      --pill-border: #abc3c9;
+      --accent-ok: #466e65;
+      --ok-bg: #e1ede9;
+      --ok-text: #24473f;
+      --ok-border: #b3cfc6;
+      --warn-bg: #f4ede0;
+      --warn-text: #5b4623;
+      --warn-border: #d9c8a6;
+      --idle-bg: #e9edf0;
+      --idle-text: #2f3840;
+      --idle-border: #cdd5dc;
+      --noop-bg: #e7ebef;
+      --noop-text: #47525c;
+      --noop-border: #ced5dc;
+      --danger: #6f3036;
+      --danger-bg: #f5e9ea;
+      --danger-border: #ddb9bd;
+      --danger-strong: #873a41;
       --nav-bg: var(--surfaceContainer, #ffffff);
-      --snack-bg: var(--inverseSurface, #22262a);
-      --snack-text: var(--inverseOnSurface, #f4f6f8);
+      --snack-bg: var(--inverseSurface, #23282e);
+      --snack-text: var(--inverseOnSurface, #f3f5f7);
+      --scrim: rgba(20, 26, 32, 0.42);
     }
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -87,39 +158,70 @@
     color: var(--text);
     max-width: 640px;
     margin: 0 auto;
-    padding: calc(18px + var(--inset-top)) 16px calc(92px + var(--inset-bottom));
+    padding: calc(16px + var(--inset-top)) 16px calc(112px + var(--inset-bottom));
     font-size: 14px;
-    line-height: 1.4;
+    line-height: 1.45;
   }
   button {
+    font: inherit;
     touch-action: manipulation;
     user-select: none;
     -webkit-user-select: none;
-    transition: transform 0.08s ease, opacity 0.08s ease, background-color 0.08s ease;
+    transition: transform 0.08s ease, opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
   }
-  button:active { transform: scale(0.98); opacity: 0.82; }
-  button:disabled { opacity: 0.68; pointer-events: none; }
+  button:active { transform: scale(0.98); opacity: 0.86; }
+  button:disabled { opacity: 0.6; pointer-events: none; }
+  button:focus-visible, select:focus-visible, .log-item.expandable:focus-visible, .item-link:focus-visible {
+    outline: 2px solid var(--pill-border);
+    outline-offset: 2px;
+  }
   .top-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
+    gap: 12px;
+    min-height: 52px;
+    padding-top: 4px;
+    margin-bottom: 16px;
   }
-  .top-actions { display: flex; align-items: center; gap: 8px; }
-  .page-title { font-size: 24px; font-weight: 600; letter-spacing: -0.3px; }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .top-sep {
+    width: 1px;
+    height: 24px;
+    background: var(--outline);
+    margin: 0 4px;
+    flex-shrink: 0;
+  }
+  .page-title {
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.35px;
+    line-height: 1.2;
+  }
   .icon-btn {
-    width: 40px;
-    height: 40px;
+    position: relative;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
-    border: none;
+    border: 1px solid var(--divider);
     background: var(--surface);
     color: var(--text);
     display: grid;
     place-items: center;
     cursor: pointer;
+    flex-shrink: 0;
   }
-  .icon-btn { position: relative; }
-  .icon-btn svg { width: 20px; height: 20px; }
+  .icon-btn.danger-icon {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+    color: var(--danger);
+  }
+  .icon-btn svg { width: 21px; height: 21px; }
   .icon-btn.loading { cursor: progress; opacity: 1; }
   .icon-btn.loading svg { opacity: 0; }
   .icon-btn.loading::after {
@@ -134,46 +236,100 @@
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .banner {
-    background: var(--banner);
-    color: var(--banner-text);
-    border-radius: 20px;
-    padding: 18px;
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    border: 1px solid var(--ok-border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
   }
-  .banner svg { width: 24px; height: 24px; flex-shrink: 0; }
-  .banner-title { font-size: 17px; font-weight: 600; }
-  .banner-sub { font-size: 13px; opacity: 0.85; margin-top: 2px; }
-  .sec-label {
-    font-size: 13px;
-    font-weight: 500;
+  .banner.state-active {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+  .banner.state-pending {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--warn-text);
+  }
+  .banner.state-idle {
+    background: var(--idle-bg);
+    border-color: var(--idle-border);
+    color: var(--idle-text);
+  }
+  .banner-icon-wrap {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: rgba(128, 128, 128, 0.14);
+  }
+  .banner.state-active .banner-icon-wrap {
+    background: rgba(156, 194, 185, 0.16);
+    color: var(--accent-ok);
+  }
+  .banner.state-pending .banner-icon-wrap {
+    background: rgba(214, 194, 155, 0.16);
+    color: var(--warn-text);
+  }
+  .banner.state-idle .banner-icon-wrap {
+    background: rgba(148, 163, 184, 0.14);
     color: var(--muted);
-    margin: 16px 4px 8px;
   }
-  .group {
+  .banner-icon { width: 22px; height: 22px; display: none; }
+  .banner.state-active .banner-icon.ico-active,
+  .banner.state-pending .banner-icon.ico-pending,
+  .banner.state-idle .banner-icon.ico-idle { display: block; }
+  .banner-title { font-size: 17px; font-weight: 600; line-height: 1.25; }
+  .banner-sub { font-size: 13px; opacity: 0.92; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .sec-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 18px 6px 8px;
+  }
+  .sec-label:first-of-type { margin-top: 6px; }
+  .seg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-bottom: 14px;
+  }
+  .seg-item {
     background: var(--surface);
-    border-radius: 20px;
-    overflow: hidden;
-    margin-bottom: 12px;
-  }
-  .item {
     display: flex;
     align-items: center;
     gap: 14px;
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--divider);
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    min-height: 56px;
   }
-  .item:last-child { border-bottom: none; }
-  .item svg { width: 20px; height: 20px; color: var(--muted); flex-shrink: 0; }
+  .seg-item:first-child {
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+  }
+  .seg-item:last-child {
+    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+  }
+  .seg-item.block-col {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 16px;
+  }
+  .seg-item svg { width: 20px; height: 20px; color: var(--muted); flex-shrink: 0; }
   .item-body { flex: 1; min-width: 0; }
-  .item-title { font-size: 15px; font-weight: 500; }
-  .item-link { color: var(--pill-text); text-decoration: none; display: inline-flex; align-items: center; gap: 7px; }
-  .item-link .btn-spinner { width: 13px; height: 13px; }
-  .item-link.loading { cursor: progress; pointer-events: none; }
-  .item-link.loading .btn-spinner { display: inline-block; flex: 0 0 auto; animation: spin 0.7s linear infinite; }
-  .item-link:active { opacity: 0.75; }
+  .item-title { font-size: 15px; font-weight: 500; color: var(--text); }
   .item-sub {
     font-size: 13px;
     color: var(--muted);
@@ -181,54 +337,39 @@
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
-  .speed-line {
+  .speed-row {
     display: flex;
-    justify-content: flex-start;
-    align-items: baseline;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 14px;
     margin-top: 3px;
     font-size: 13px;
     color: var(--muted);
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
   }
+  .speed-pair { display: inline-flex; align-items: baseline; gap: 5px; }
   .speed-val { color: var(--text); font-weight: 500; }
-  .cc-list {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
+  .sig-bars { width: 20px; height: 20px; flex-shrink: 0; }
+  .sig-bars rect { fill: var(--muted); opacity: 0.26; transition: opacity 0.16s ease; }
+  .sig-bars rect.on { fill: var(--muted); opacity: 1; }
+  .action-stack {
+    display: flex;
+    flex-direction: column;
     gap: 8px;
-    padding: 14px 16px;
-  }
-  .cc-btn {
-    border: none;
-    border-radius: 14px;
-    min-height: 42px;
-    padding: 11px 4px;
-    font: inherit;
-    font-weight: 600;
-    background: var(--surface-2);
-    color: var(--text);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-  }
-  .cc-btn .btn-spinner { width: 13px; height: 13px; }
-  .cc-btn.loading { cursor: progress; opacity: 1; }
-  .cc-btn.loading .btn-spinner { display: inline-block; flex: 0 0 auto; animation: spin 0.7s linear infinite; }
-  .cc-btn.active { background: var(--pill); color: var(--pill-text); }
-  .action-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
     margin-top: 12px;
   }
+  .helper-text {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-align: center;
+    padding: 0 8px;
+    line-height: 1.4;
+  }
   .pill-btn {
-    border: none;
+    border: 1px solid transparent;
     border-radius: 999px;
-    padding: 13px 16px;
+    min-height: 48px;
+    padding: 12px 20px;
+    width: 100%;
     font: inherit;
     font-weight: 600;
     background: var(--pill);
@@ -239,8 +380,22 @@
     justify-content: center;
     gap: 8px;
   }
-  .pill-btn.full { grid-column: span 2; width: 100%; }
-  .pill-btn.danger { background: var(--danger); color: var(--danger-text); grid-column: span 2; }
+  .pill-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .pill-btn.tonal {
+    background: var(--surface-2);
+    color: var(--text);
+    border-color: var(--outline);
+  }
+  .pill-btn.outlined {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--outline);
+  }
+  .pill-btn.tonal-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
   .btn-spinner {
     width: 16px;
     height: 16px;
@@ -251,77 +406,373 @@
   }
   .pill-btn.loading { cursor: progress; opacity: 1; }
   .pill-btn.loading .btn-spinner { display: inline-block; flex: 0 0 auto; animation: spin 0.7s linear infinite; }
+  .pill-btn.loading svg { display: none; }
+  .cc-group {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    width: 100%;
+  }
+  .cc-btn {
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    min-height: 58px;
+    min-width: 0;
+    padding: 8px 4px;
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .cc-btn:first-child {
+    border-top-left-radius: 16px;
+    border-bottom-left-radius: 16px;
+  }
+  .cc-btn:last-child {
+    border-top-right-radius: 16px;
+    border-bottom-right-radius: 16px;
+  }
+  .cc-code { font-size: 15px; font-weight: 700; line-height: 1.1; }
+  .cc-name {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+    line-height: 1.15;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .cc-btn.active {
+    background: var(--pill);
+    color: var(--pill-text);
+    border-color: var(--pill-border);
+  }
+  .cc-btn.active .cc-name {
+    color: var(--pill-text);
+    opacity: 0.9;
+  }
+  .cc-btn .btn-spinner { width: 14px; height: 14px; }
+  .cc-btn.loading { cursor: progress; opacity: 1; }
+  .cc-btn.loading .btn-spinner { display: inline-block; flex: 0 0 auto; animation: spin 0.7s linear infinite; }
+  .cc-btn.loading .cc-code, .cc-btn.loading .cc-name { display: none; }
+  .region-detail-val {
+    font-size: 13.5px;
+    color: var(--text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .region-kv {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  .region-kv-label { font-size: 13.5px; color: var(--muted); min-width: 0; }
+
   select {
     font: inherit;
     background: var(--surface-2);
     color: var(--text);
+    border: 1px solid var(--outline);
+    border-radius: 12px;
+    min-height: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .item-link-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+    min-height: 48px;
+  }
+  .item-link-row:active { opacity: 0.78; }
+  .item-link-row .ext-ico { color: var(--muted); width: 18px; height: 18px; flex-shrink: 0; }
+  .item-link-row .btn-spinner { width: 15px; height: 15px; color: var(--pill-text); }
+  .item-link-row.loading { cursor: progress; pointer-events: none; }
+  .item-link-row.loading .btn-spinner { display: inline-block; flex: 0 0 auto; animation: spin 0.7s linear infinite; }
+  .item-link-row.loading .ext-ico { display: none; }
+  .code-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 4px 4px 4px 12px;
+    background: var(--surface-2);
     border: 1px solid var(--divider);
     border-radius: 12px;
-    padding: 8px 12px;
   }
-  .log-item {
+  .code-path {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text);
+    overflow-wrap: anywhere;
+    user-select: all;
+    -webkit-user-select: all;
+  }
+  .copy-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .copy-btn svg { width: 18px; height: 18px; }
+  .copy-btn.copied { color: var(--accent-ok); background: var(--ok-bg); }
+  .copy-btn.copy-err { color: var(--danger); background: var(--danger-bg); }
+  .filter-panel {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 13px 18px;
-    border-bottom: 1px solid var(--divider);
+    gap: 12px;
+    margin-bottom: 14px;
   }
-  .log-item:last-child { border-bottom: none; }
+  .filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .filter-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    padding-left: 2px;
+  }
+  .chip-row {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 3px;
+    width: 100%;
+  }
+  .chip {
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--muted);
+    border-radius: var(--radius-sm);
+    min-height: 48px;
+    padding: 0 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chip:first-child {
+    border-top-left-radius: 14px;
+    border-bottom-left-radius: 14px;
+  }
+  .chip:last-child {
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+  }
+  .chip.active {
+    background: var(--pill);
+    color: var(--pill-text);
+    border-color: var(--pill-border);
+  }
+  .date-header {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.3px;
+    margin: 16px 6px 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .date-header:first-child { margin-top: 2px; }
+  .log-group {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .log-item {
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 16px;
+    border-radius: var(--radius-sm);
+    min-height: 48px;
+  }
+  .log-item:first-child {
+    border-top-left-radius: var(--radius-lg);
+    border-top-right-radius: var(--radius-lg);
+  }
+  .log-item:last-child {
+    border-bottom-left-radius: var(--radius-lg);
+    border-bottom-right-radius: var(--radius-lg);
+  }
   .log-item.expandable { cursor: pointer; }
+  .log-item.expandable:active { background: var(--surface-2); }
   .log-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
   }
-  .log-action { font-size: 14px; font-weight: 600; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
-  .log-badges { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .log-action {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .log-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
   .badge {
     font-size: 11px;
-    font-weight: 600;
-    padding: 2px 8px;
+    font-weight: 700;
+    padding: 3px 8px;
     border-radius: 999px;
-    letter-spacing: 0.2px;
+    letter-spacing: 0.25px;
+    border: 1px solid transparent;
+    line-height: 1.1;
   }
-  .badge-src { background: var(--surface-2); color: var(--muted); }
-  .badge-ok { background: var(--pill); color: var(--pill-text); }
-  .badge-err { background: var(--danger); color: var(--danger-text); }
+  .badge-src {
+    background: var(--surface-2);
+    color: var(--muted);
+    border-color: var(--divider);
+  }
+  .badge-ok {
+    background: var(--ok-bg);
+    color: var(--ok-text);
+    border-color: var(--ok-border);
+  }
+  .badge-noop {
+    background: var(--noop-bg);
+    color: var(--noop-text);
+    border-color: var(--noop-border);
+  }
+  .badge-warn {
+    background: var(--warn-bg);
+    color: var(--warn-text);
+    border-color: var(--warn-border);
+  }
+  .badge-err {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
   .log-chev {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     color: var(--muted);
     transition: transform 0.16s ease;
     flex-shrink: 0;
   }
   .log-item.expanded .log-chev { transform: rotate(180deg); }
-  .log-detail { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-  .log-time { font-size: 11px; color: var(--muted); opacity: 0.85; font-variant-numeric: tabular-nums; }
+  .log-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .log-outcome {
+    font-size: 13px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .log-time {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
   .log-raw {
     display: none;
-    margin-top: 6px;
+    margin-top: 4px;
     padding: 10px 12px;
     border-radius: 12px;
     background: var(--surface-2);
+    border: 1px solid var(--divider);
     color: var(--text);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--mono);
     font-size: 11.5px;
-    line-height: 1.45;
+    line-height: 1.5;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
   .log-item.expanded .log-raw { display: block; }
-  .log-empty { padding: 28px 18px; text-align: center; color: var(--muted); font-size: 13px; }
+  .log-empty {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 32px 18px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13.5px;
+  }
   .tab { display: none; }
   .tab.active { display: block; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: var(--scrim);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 40;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: 24px;
+    padding: 22px;
+    width: 100%;
+    max-width: 360px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-title { font-size: 18px; font-weight: 600; color: var(--text); }
+  .modal-body { font-size: 13.5px; color: var(--muted); line-height: 1.45; }
+  .modal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
   .toast {
     position: fixed;
     left: 50%;
     width: calc(100% - 32px);
     max-width: 608px;
-    bottom: calc(78px + var(--inset-bottom));
+    bottom: calc(86px + var(--inset-bottom));
     background: var(--snack-bg);
     color: var(--snack-text);
-    padding: 11px 16px;
+    padding: 12px 16px;
     border-radius: 12px;
     font-size: 13px;
     font-weight: 500;
@@ -330,7 +781,7 @@
     pointer-events: none;
     transition: opacity 0.16s ease, transform 0.16s ease;
     will-change: opacity, transform;
-    z-index: 20;
+    z-index: 30;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
   .nav {
@@ -340,9 +791,9 @@
     border-top: 1px solid var(--divider);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    padding: 8px 8px calc(10px + var(--inset-bottom));
+    padding: 6px 8px calc(10px + var(--inset-bottom));
     transform: translateZ(0);
-    z-index: 10;
+    z-index: 20;
   }
   .nav-btn {
     border: none;
@@ -351,12 +802,19 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
     font-size: 12px;
     font-weight: 500;
     cursor: pointer;
   }
-  .nav-pill { padding: 4px 14px; border-radius: 999px; display: grid; place-items: center; }
+  .nav-pill {
+    padding: 4px 16px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+  }
   .nav-btn.active { color: var(--text); }
   .nav-btn.active .nav-pill { background: var(--pill); color: var(--pill-text); }
   .nav-btn svg { width: 20px; height: 20px; }
@@ -370,58 +828,71 @@
   <section id="tab-home" class="tab active">
     <div class="top-bar">
       <div class="page-title">5GHz Unlocker</div>
-      <button type="button" class="icon-btn" id="refBtn" aria-label="Refresh">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-      </button>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="refBtn" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+      </div>
     </div>
 
-    <div class="banner">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+    <div class="banner state-idle" id="statusBanner">
+      <div class="banner-icon-wrap">
+        <svg class="banner-icon ico-active" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+        <svg class="banner-icon ico-pending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <svg class="banner-icon ico-idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      </div>
       <div>
         <div class="banner-title" id="bStatus">Active</div>
         <div class="banner-sub" id="bSub">5 GHz 80 MHz · US</div>
       </div>
     </div>
 
-    <div class="group">
-      <div class="item">
+    <div class="seg-list">
+      <div class="seg-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9z"/></svg>
         <div class="item-body">
           <div class="item-title" data-i18n="chipset">Wi-Fi Chipset</div>
           <div class="item-sub">Qualcomm WCN3990 (Wi-Fi 5 &middot; 1x1)</div>
         </div>
       </div>
-      <div class="item">
+      <div class="seg-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
         <div class="item-body">
           <div class="item-title" data-i18n="regDomain">Active Reg Domain (phy#0)</div>
           <div class="item-sub" id="reg">-</div>
         </div>
       </div>
-      <div class="item">
+      <div class="seg-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>
         <div class="item-body">
           <div class="item-title" data-i18n="wifiNet">Wi-Fi Network</div>
           <div class="item-sub" id="ssid">-</div>
         </div>
       </div>
-      <div class="item">
+      <div class="seg-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
         <div class="item-body">
           <div class="item-title" data-i18n="freqChan">Frequency &amp; Channel</div>
           <div class="item-sub" id="freq">-</div>
         </div>
       </div>
-      <div class="item">
+      <div class="seg-item">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
         <div class="item-body">
           <div class="item-title" data-i18n="linkSpeed">Link Speed</div>
-          <div class="speed-line"><span>RX:</span><span class="speed-val" id="rxSpeed">-</span></div>
-          <div class="speed-line"><span>TX:</span><span class="speed-val" id="txSpeed">-</span></div>
+          <div class="speed-row">
+            <span class="speed-pair"><span>RX:</span><span class="speed-val" id="rxSpeed">-</span></span>
+            <span class="speed-pair"><span>TX:</span><span class="speed-val" id="txSpeed">-</span></span>
+          </div>
         </div>
       </div>
-      <div class="item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="18" y="4" width="4" height="17" rx="1"/></svg>
+      <div class="seg-item">
+        <svg class="sig-bars" id="sigIcon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect id="sigBar1" x="2" y="15" width="3.5" height="6" rx="1"/>
+          <rect id="sigBar2" x="7.5" y="11" width="3.5" height="10" rx="1"/>
+          <rect id="sigBar3" x="13" y="7" width="3.5" height="14" rx="1"/>
+          <rect id="sigBar4" x="18.5" y="3" width="3.5" height="18" rx="1"/>
+        </svg>
         <div class="item-body">
           <div class="item-title" data-i18n="signal">Signal Strength</div>
           <div class="item-sub" id="sig">-</div>
@@ -429,29 +900,36 @@
       </div>
     </div>
 
-    <div class="action-row">
-      <button type="button" class="pill-btn full" id="unlockBtn" data-lockable>
+    <div class="action-stack">
+      <button type="button" class="pill-btn" id="unlockBtn" data-lockable>
         <span class="btn-spinner"></span>
         <span id="unlockLabel" data-i18n="unlockBtn">Unlock 5GHz (US)</span>
       </button>
+      <div class="helper-text" id="unlockHint" data-i18n="unlockHint">Quick action applies US region. Use the Region tab to switch countries.</div>
     </div>
   </section>
 
   <section id="tab-region" class="tab">
     <div class="top-bar">
       <div class="page-title" data-i18n="tabRegion">Region</div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="regionRefBtn" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+        </button>
+      </div>
     </div>
 
     <div class="sec-label" data-i18n="ccOverride">Regulatory Region</div>
-    <div class="group">
-      <div class="cc-list" id="ccGrid">
-        <button type="button" class="cc-btn" data-cc="US" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>US</span></button>
-        <button type="button" class="cc-btn" data-cc="SG" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>SG</span></button>
-        <button type="button" class="cc-btn" data-cc="JP" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>JP</span></button>
-        <button type="button" class="cc-btn" data-cc="GB" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>GB</span></button>
-        <button type="button" class="cc-btn" data-cc="ID" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span>ID</span></button>
+    <div class="seg-list">
+      <div class="seg-item block-col">
+        <div class="cc-group" id="ccGrid" role="group" aria-label="Regulatory Region">
+          <button type="button" class="cc-btn" data-cc="US" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">US</span><span class="cc-name">United States</span></button>
+          <button type="button" class="cc-btn" data-cc="SG" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">SG</span><span class="cc-name">Singapore</span></button>
+          <button type="button" class="cc-btn" data-cc="JP" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">JP</span><span class="cc-name">Japan</span></button>
+          <button type="button" class="cc-btn" data-cc="ID" data-lockable aria-pressed="false"><span class="btn-spinner"></span><span class="cc-code">ID</span><span class="cc-name">Indonesia</span></button>
+        </div>
       </div>
-      <div class="item">
+      <div class="seg-item">
         <div class="item-body">
           <div class="item-title" data-i18n="bootRuntime">Saved Preference</div>
           <div class="item-sub" id="ccNote">...</div>
@@ -459,15 +937,41 @@
       </div>
     </div>
 
-    <div class="action-row">
-      <button type="button" class="pill-btn" id="restartBtn" data-lockable>
+    <div class="action-stack">
+      <button type="button" class="pill-btn tonal" id="restartBtn" data-lockable>
         <span class="btn-spinner"></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         <span id="restartLabel" data-i18n="restartWifi">Restart Wi-Fi</span>
       </button>
-      <button type="button" class="pill-btn" id="regionRefBtn">
-        <span class="btn-spinner"></span>
-        <span id="refreshLabel" data-i18n="refreshStatus">Refresh Status</span>
-      </button>
+      <div class="helper-text" data-i18n="restartHint">Wi-Fi will disconnect briefly while restarting.</div>
+    </div>
+
+    <div class="sec-label" data-i18n="regionSummaryTitle">Current State</div>
+    <div class="seg-list">
+      <div class="seg-item">
+        <div class="region-kv">
+          <span class="region-kv-label" data-i18n="selectedRegionLabel">Selected Region</span>
+          <span class="region-detail-val" id="regSelectedName">-</span>
+        </div>
+      </div>
+      <div class="seg-item">
+        <div class="region-kv">
+          <span class="region-kv-label" data-i18n="regDomain">Active Reg Domain (phy#0)</span>
+          <span class="region-detail-val" id="regActiveDomain">-</span>
+        </div>
+      </div>
+      <div class="seg-item">
+        <div class="region-kv">
+          <span class="region-kv-label" data-i18n="wifiNet">Wi-Fi Network</span>
+          <span class="region-detail-val" id="regSsid">-</span>
+        </div>
+      </div>
+      <div class="seg-item">
+        <div class="region-kv">
+          <span class="region-kv-label" data-i18n="freqChan">Frequency &amp; Channel</span>
+          <span class="region-detail-val" id="regFreq">-</span>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -478,13 +982,25 @@
         <button type="button" class="icon-btn" id="logRefBtn" aria-label="Refresh Logs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
         </button>
-        <button type="button" class="icon-btn" id="logClearBtn" data-lockable aria-label="Clear Logs">
+        <span class="top-sep" aria-hidden="true"></span>
+        <button type="button" class="icon-btn danger-icon" id="logClearBtn" data-lockable aria-label="Clear Logs">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
         </button>
       </div>
     </div>
 
-    <div class="group" id="logList">
+    <div class="filter-panel">
+      <div class="filter-group">
+        <span class="filter-label" data-i18n="filterStatus">Status</span>
+        <div class="chip-row" id="statusFilterRow" role="group" aria-label="Status Filter"></div>
+      </div>
+      <div class="filter-group">
+        <span class="filter-label" data-i18n="filterSource">Source</span>
+        <div class="chip-row" id="sourceFilterRow" role="group" aria-label="Source Filter"></div>
+      </div>
+    </div>
+
+    <div id="logList">
       <div class="log-empty" data-i18n="logsEmpty">No logs yet.</div>
     </div>
   </section>
@@ -495,8 +1011,8 @@
     </div>
 
     <div class="sec-label" data-i18n="appearance">Appearance</div>
-    <div class="group">
-      <div class="item">
+    <div class="seg-list">
+      <div class="seg-item">
         <div class="item-body">
           <div class="item-title" data-i18n="language">Language</div>
         </div>
@@ -505,7 +1021,7 @@
           <option value="id">Indonesia</option>
         </select>
       </div>
-      <div class="item">
+      <div class="seg-item">
         <div class="item-body">
           <div class="item-title" data-i18n="theme">Theme</div>
         </div>
@@ -518,40 +1034,61 @@
     </div>
 
     <div class="sec-label" data-i18n="modInfo">Module Info</div>
-    <div class="group">
-      <div class="item">
+    <div class="seg-list">
+      <div class="seg-item">
         <div class="item-body">
           <div class="item-title">5GHz Unlocker</div>
-          <div class="item-sub" id="modVer" data-i18n="modVer">Version 1.0.5 (105)</div>
+          <div class="item-sub" id="modVer" data-i18n="modVer">Version 1.0.6 (106)</div>
         </div>
       </div>
-      <div class="item">
+      <div class="seg-item">
         <div class="item-body">
           <div class="item-title" data-i18n="author">Author</div>
           <div class="item-sub" id="authorName">Elcapitanoe</div>
         </div>
       </div>
-      <div class="item">
-        <div class="item-body">
-          <div class="item-title" data-i18n="repo">Repository</div>
-          <div class="item-sub"><a class="item-link" id="repoLink" href="https://github.com/Elcapitanoe/5ghz-unlocker"><span class="btn-spinner"></span><span id="repoLabel">https://github.com/Elcapitanoe/5ghz-unlocker</span></a></div>
-        </div>
+      <div class="seg-item">
+        <a class="item-link-row" id="repoLink" href="https://github.com/Elcapitanoe/5ghz-unlocker">
+          <div class="item-body">
+            <div class="item-title" id="repoTitle" data-i18n="repoTitle">GitHub Repository</div>
+            <div class="item-sub" id="repoLabel">Elcapitanoe/5ghz-unlocker</div>
+          </div>
+          <span class="btn-spinner"></span>
+          <svg class="ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
       </div>
-      <div class="item">
+      <div class="seg-item">
         <div class="item-body">
           <div class="item-title" data-i18n="targetCfg">Target Config</div>
-          <div class="item-sub">Generated from stock /vendor/etc/wifi/WCNSS_qcom_cfg.ini</div>
+          <div class="item-sub" data-i18n="targetCfgDesc">Generated from stock</div>
+          <div class="code-row">
+            <code class="code-path" id="cfgPath">/vendor/etc/wifi/WCNSS_qcom_cfg.ini</code>
+            <button type="button" class="copy-btn" id="copyCfgBtn" aria-label="Copy path">
+              <svg class="ico-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="action-row">
-      <button type="button" class="pill-btn danger" id="resetBtn" data-lockable>
+    <div class="action-stack">
+      <button type="button" class="pill-btn tonal-danger" id="resetBtn" data-lockable>
         <span class="btn-spinner"></span>
         <span id="resetLabel" data-i18n="resetBtn">Reset to Stock (Auto)</span>
       </button>
     </div>
   </section>
+
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+    <div class="modal-card">
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="pill-btn outlined" id="modalCancel"></button>
+        <button type="button" class="pill-btn tonal-danger" id="modalConfirm"></button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -577,9 +1114,21 @@
 <script>
 const PATH_EXPORT = 'export PATH="/system/bin:/system/xbin:/vendor/bin:/vendor/bin/hw:/data/adb/ksu/bin:$PATH"; ';
 const VALID_CC = new Set(["US", "SG", "JP", "GB", "ID", "DISABLED"]);
+const COUNTRY_NAMES = {
+  US: "United States",
+  SG: "Singapore",
+  JP: "Japan",
+  GB: "United Kingdom",
+  ID: "Indonesia"
+};
+const COUNTRY_SHORT = {
+  en: { US: "United States", SG: "Singapore", JP: "Japan", GB: "United Kingdom", ID: "Indonesia" },
+  id: { US: "Amerika Serikat", SG: "Singapura", JP: "Jepang", GB: "Inggris", ID: "Indonesia" }
+};
 const $ = (id) => document.getElementById(id);
 
 const els = {
+  statusBanner: $("statusBanner"),
   bStatus: $("bStatus"),
   bSub: $("bSub"),
   reg: $("reg"),
@@ -588,23 +1137,39 @@ const els = {
   rxSpeed: $("rxSpeed"),
   txSpeed: $("txSpeed"),
   sig: $("sig"),
+  sigIcon: $("sigIcon"),
+  sigBars: [$("sigBar1"), $("sigBar2"), $("sigBar3"), $("sigBar4")],
   ccNote: $("ccNote"),
+  regSelectedName: $("regSelectedName"),
+  regActiveDomain: $("regActiveDomain"),
+  regSsid: $("regSsid"),
+  regFreq: $("regFreq"),
   modVer: $("modVer"),
   authorName: $("authorName"),
   toast: $("toast"),
   logList: $("logList"),
+  statusFilterRow: $("statusFilterRow"),
+  sourceFilterRow: $("sourceFilterRow"),
   unlockBtn: $("unlockBtn"),
   unlockLabel: $("unlockLabel"),
+  unlockHint: $("unlockHint"),
   restartBtn: $("restartBtn"),
   restartLabel: $("restartLabel"),
   regionRefBtn: $("regionRefBtn"),
-  refreshLabel: $("refreshLabel"),
   resetBtn: $("resetBtn"),
   resetLabel: $("resetLabel"),
   repoLink: $("repoLink"),
+  repoTitle: $("repoTitle"),
   repoLabel: $("repoLabel"),
+  cfgPath: $("cfgPath"),
+  copyCfgBtn: $("copyCfgBtn"),
   langSel: $("langSel"),
-  themeSel: $("themeSel")
+  themeSel: $("themeSel"),
+  confirmModal: $("confirmModal"),
+  modalTitle: $("modalTitle"),
+  modalBody: $("modalBody"),
+  modalCancel: $("modalCancel"),
+  modalConfirm: $("modalConfirm")
 };
 const i18nEls = Array.from(document.querySelectorAll("[data-i18n]"));
 const navBtns = Array.from(document.querySelectorAll(".nav-btn[data-tab]"));
@@ -614,17 +1179,22 @@ const tabEls = Array.from(document.querySelectorAll(".tab"));
 
 let MODDIR = "/data/adb/modules/sweet_5ghz_unlock";
 let LOGFILE = MODDIR + "/exec.log";
-let appVer = "1.0.5 (105)";
+let appVer = "1.0.6 (106)";
 let currentLang = "en";
 let toastTimer = null;
+let copyTimer = null;
 let isBusy = false;
 let lastLogsRaw = "";
+let parsedLogs = [];
 let hasRenderedLogs = false;
 let logsDirty = true;
 let activeTab = "home";
+let logStatusFilter = "ALL";
+let logSourceFilter = "ALL";
 let statusInFlight = null;
 let logsInFlight = null;
 let execQueue = Promise.resolve();
+let modalCallback = null;
 let lastStatus = {
   saved: "US",
   reg: "unknown",
@@ -652,8 +1222,11 @@ const I18N = {
     linkSpeed: "Link Speed",
     signal: "Signal Strength",
     unlockBtn: "Unlock 5GHz (US)",
+    reapplyBtn: (cc) => "Re-apply (" + cc + ")",
     unlockBusy: "Switching to US...",
     unlockDone: "Connected on US region",
+    unlockHint: "Quick action applies US region. Use the Region tab to switch countries.",
+    unlockHintSynced: (cc) => "Already active and synced with " + cc + ". Use the Region tab to switch countries.",
     tabHome: "Home",
     tabRegion: "Region",
     tabLogs: "Logs",
@@ -661,10 +1234,17 @@ const I18N = {
     ccOverride: "Regulatory Region",
     bootRuntime: "Saved Preference",
     restartWifi: "Restart Wi-Fi",
-    refreshStatus: "Refresh Status",
+    restartHint: "Wi-Fi will disconnect briefly while restarting.",
+    regionSummaryTitle: "Current State",
+    selectedRegionLabel: "Selected Region",
     refreshBusy: "Refreshing...",
     restartBusy: "Restarting...",
     logsEmpty: "No logs yet.",
+    logsFilteredEmpty: "No logs match the selected filters.",
+    filterStatus: "Status",
+    filterSource: "Source",
+    filterAll: "All",
+    filterErr: "Error",
     toastLogsRefreshed: "Logs updated",
     toastLogsCleared: "Logs cleared",
     appearance: "Appearance",
@@ -676,19 +1256,29 @@ const I18N = {
     modInfo: "Module Info",
     modVer: () => "Version " + appVer,
     author: "Author",
-    repo: "Repository",
+    repoTitle: "GitHub Repository",
     targetCfg: "Target Config",
+    targetCfgDesc: "Generated from stock",
     resetBtn: "Reset to Stock (Auto)",
     resetBusy: "Resetting...",
     repoBusy: "Opening GitHub...",
-    noteSaved: (cc) => "Saved: " + cc + " (applied on boot).",
-    noteDefault: "Stock mode (Auto / no override).",
+    copied: "Path copied",
+    copyFailed: "Failed to copy path",
+    noteSaved: (cc) => "Saved: " + cc + " (" + (COUNTRY_SHORT.en[cc] || cc) + "). Applied immediately and re-applied on boot.",
+    noteDefault: "Stock mode (Auto). No country override is saved or forced on boot.",
     noteErr: (e) => "Root shell error: " + e,
     toastRefreshed: "Status updated",
     toastApplying: (cc) => cc === "DISABLED" ? "Resetting to stock..." : "Switching to " + cc + "...",
     toastRestart: "Restarting Wi-Fi...",
     operationRunning: "Operation is still running; controls remain locked",
-    operationFailed: "Operation failed"
+    operationFailed: "Operation failed",
+    confirmCancel: "Cancel",
+    confirmClearTitle: "Clear logs?",
+    confirmClearBody: "This removes all saved entries from exec.log. This action cannot be undone.",
+    confirmClearBtn: "Clear",
+    confirmResetTitle: "Reset to Stock (Auto)?",
+    confirmResetBody: "Removes the saved country override and restores default Wi-Fi regulatory behavior. Wi-Fi may briefly disconnect.",
+    confirmResetBtn: "Reset"
   },
   id: {
     active: "Aktif",
@@ -706,8 +1296,11 @@ const I18N = {
     linkSpeed: "Kecepatan Link",
     signal: "Kekuatan Sinyal",
     unlockBtn: "Unlock 5GHz (US)",
+    reapplyBtn: (cc) => "Terapkan Ulang (" + cc + ")",
     unlockBusy: "Mengalihkan ke US...",
     unlockDone: "Tersambung di wilayah US",
+    unlockHint: "Aksi cepat menerapkan region US. Gunakan tab Wilayah untuk mengganti negara.",
+    unlockHintSynced: (cc) => "Sudah aktif dan sinkron dengan " + cc + ". Gunakan tab Wilayah untuk mengganti negara.",
     tabHome: "Beranda",
     tabRegion: "Wilayah",
     tabLogs: "Log",
@@ -715,10 +1308,17 @@ const I18N = {
     ccOverride: "Wilayah Regulasi",
     bootRuntime: "Preferensi Tersimpan",
     restartWifi: "Restart Wi-Fi",
-    refreshStatus: "Perbarui Status",
+    restartHint: "Koneksi Wi-Fi akan terputus sesaat saat restart.",
+    regionSummaryTitle: "Status Saat Ini",
+    selectedRegionLabel: "Region Dipilih",
     refreshBusy: "Memperbarui...",
     restartBusy: "Me-restart...",
     logsEmpty: "Belum ada log.",
+    logsFilteredEmpty: "Tidak ada log yang cocok dengan filter.",
+    filterStatus: "Status",
+    filterSource: "Sumber",
+    filterAll: "Semua",
+    filterErr: "Error",
     toastLogsRefreshed: "Log diperbarui",
     toastLogsCleared: "Log dihapus",
     appearance: "Tampilan",
@@ -730,19 +1330,29 @@ const I18N = {
     modInfo: "Info Modul",
     modVer: () => "Versi " + appVer,
     author: "Pembuat",
-    repo: "Repositori",
+    repoTitle: "Repositori GitHub",
     targetCfg: "Target Konfigurasi",
+    targetCfgDesc: "Dibuat dari file bawaan",
     resetBtn: "Reset ke Bawaan (Auto)",
     resetBusy: "Mereset...",
     repoBusy: "Membuka GitHub...",
-    noteSaved: (cc) => "Tersimpan: " + cc + " (diterapkan saat boot).",
-    noteDefault: "Mode bawaan (Auto / tanpa override).",
+    copied: "Path disalin",
+    copyFailed: "Gagal menyalin path",
+    noteSaved: (cc) => "Tersimpan: " + cc + " (" + (COUNTRY_SHORT.id[cc] || cc) + "). Berlaku langsung dan diterapkan ulang saat boot.",
+    noteDefault: "Mode bawaan (Auto). Tidak ada override negara yang disimpan atau dipaksa saat boot.",
     noteErr: (e) => "Error root shell: " + e,
     toastRefreshed: "Status diperbarui",
     toastApplying: (cc) => cc === "DISABLED" ? "Mereset ke bawaan..." : "Mengalihkan ke " + cc + "...",
     toastRestart: "Me-restart Wi-Fi...",
     operationRunning: "Operasi masih berjalan; kontrol tetap dikunci",
-    operationFailed: "Operasi gagal"
+    operationFailed: "Operasi gagal",
+    confirmCancel: "Batal",
+    confirmClearTitle: "Hapus semua log?",
+    confirmClearBody: "Semua catatan di exec.log akan dihapus dan tidak dapat dikembalikan.",
+    confirmClearBtn: "Hapus",
+    confirmResetTitle: "Reset ke Bawaan (Auto)?",
+    confirmResetBody: "Menghapus override negara tersimpan dan mengembalikan regulasi Wi-Fi ke bawaan. Koneksi Wi-Fi dapat terputus sesaat.",
+    confirmResetBtn: "Reset"
   }
 };
 
@@ -753,6 +1363,10 @@ function t(key) {
 
 function tf(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key];
+}
+
+function normalizeUnits(text) {
+  return String(text || "").replace(/(\d+)\s*(MHz|GHz)\b/gi, "$1 $2");
 }
 
 function storageGet(key) {
@@ -796,19 +1410,42 @@ function freqToChan(mhz) {
   return "";
 }
 
-function formatRate(raw, width) {
+function formatRate(raw) {
   if (!raw || raw === "-") return "-";
   const mb = raw.match(/([0-9.]+)\s*(?:MBit\/s|Mbps)/i);
-  const mcs = raw.match(/VHT-MCS\s*(\d+)/i) || raw.match(/MCS\s*(\d+)/i);
-  const bw = raw.match(/(\d+MHz)/i);
-  const nss = raw.match(/VHT-NSS\s*(\d+)/i);
-  const parts = [];
-  if (mb) parts.push(mb[1] + " Mbps");
-  if (bw) parts.push(bw[1]);
-  else if (width) parts.push(width + "MHz");
-  if (mcs) parts.push("MCS " + mcs[1]);
-  if (nss) parts.push("NSS " + nss[1]);
-  return parts.length ? parts.join(" · ") : raw;
+  if (mb) return mb[1] + " Mbps";
+  return normalizeUnits(raw);
+}
+
+function signalToPercent(dbm) {
+  if (!Number.isFinite(dbm)) return null;
+  if (dbm <= -100) return 0;
+  if (dbm >= -50) return 100;
+  return Math.round(2 * (dbm + 100));
+}
+
+function formatSignal(signalStr) {
+  const raw = String(signalStr || "").trim();
+  if (!raw || raw === "-") return "-";
+  const m = raw.match(/-?\d+/);
+  if (!m) return raw;
+  const pct = signalToPercent(Number(m[0]));
+  return pct === null ? raw : raw + " (" + pct + "%)";
+}
+
+function updateSignalIcon(signalStr) {
+  const m = String(signalStr || "").match(/-?\d+/);
+  let level = 0;
+  if (m) {
+    const dbm = Number(m[0]);
+    if (dbm >= -50) level = 4;
+    else if (dbm >= -60) level = 3;
+    else if (dbm >= -70) level = 2;
+    else level = 1;
+  }
+  els.sigBars.forEach((bar, idx) => {
+    bar.classList.toggle("on", idx < level);
+  });
 }
 
 function highlightCC(cc) {
@@ -819,6 +1456,24 @@ function highlightCC(cc) {
   });
 }
 
+function updateUnlockCta(isSynced) {
+  if (els.unlockBtn.classList.contains("loading")) return;
+  if (isSynced) {
+    els.unlockBtn.classList.add("outlined");
+    els.unlockLabel.textContent = tf("reapplyBtn")("US");
+    els.unlockHint.textContent = tf("unlockHintSynced")(lastStatus.saved);
+  } else {
+    els.unlockBtn.classList.remove("outlined");
+    els.unlockLabel.textContent = t("unlockBtn");
+    els.unlockHint.textContent = t("unlockHint");
+  }
+}
+
+function setBannerState(stateClass) {
+  els.statusBanner.classList.remove("state-active", "state-pending", "state-idle");
+  els.statusBanner.classList.add(stateClass);
+}
+
 function updateBanner() {
   const saved = VALID_CC.has(lastStatus.saved) ? lastStatus.saved : "US";
   const reg = lastStatus.reg || "unknown";
@@ -827,29 +1482,43 @@ function updateBanner() {
   const width = Number(lastStatus.width_mhz || 0);
 
   els.ccNote.textContent = saved === "DISABLED" ? t("noteDefault") : tf("noteSaved")(saved);
+  els.regSelectedName.textContent = saved === "DISABLED"
+    ? "Auto"
+    : saved + " · " + (COUNTRY_SHORT[currentLang][saved] || COUNTRY_NAMES[saved] || saved);
+  els.regActiveDomain.textContent = reg || "-";
 
   if (saved === "DISABLED") {
+    setBannerState("state-idle");
     els.bStatus.textContent = connected ? t("active") : t("disconnected");
     els.bSub.textContent = t("bannerStock") + " · " + reg;
+    updateUnlockCta(false);
     return;
   }
   if (!connected) {
+    setBannerState("state-idle");
     els.bStatus.textContent = t("disconnected");
     els.bSub.textContent = tf("bannerSaved")(saved);
+    updateUnlockCta(false);
     return;
   }
   if (reg !== saved) {
+    setBannerState("state-pending");
     els.bStatus.textContent = t("mismatch");
     els.bSub.textContent = tf("bannerActual")(reg, freq || "", width || "");
+    updateUnlockCta(false);
     return;
   }
   if (freq >= 5000 && width === 80) {
+    setBannerState("state-active");
     els.bStatus.textContent = t("active");
     els.bSub.textContent = tf("bannerRegion")(reg);
+    updateUnlockCta(saved === "US");
     return;
   }
+  setBannerState("state-pending");
   els.bStatus.textContent = t("partial");
   els.bSub.textContent = tf("bannerActual")(reg, freq || "", width || "");
+  updateUnlockCta(false);
 }
 
 function applyStatus(status) {
@@ -868,17 +1537,28 @@ function applyStatus(status) {
   if (lastStatus.connected === "1") {
     const freq = lastStatus.freq_mhz || "";
     const ch = freqToChan(freq);
+    const freqText = freq
+      ? freq + " MHz" + (ch ? " (" + ch + ")" : "") + (lastStatus.width_mhz ? " · " + lastStatus.width_mhz + " MHz width" : "")
+      : "-";
     els.ssid.textContent = lastStatus.ssid || "-";
-    els.freq.textContent = freq ? freq + " MHz" + (ch ? " (" + ch + ")" : "") + (lastStatus.width_mhz ? " · " + lastStatus.width_mhz + " MHz width" : "") : "-";
-    els.rxSpeed.textContent = formatRate(lastStatus.rx, lastStatus.width_mhz);
-    els.txSpeed.textContent = formatRate(lastStatus.tx, lastStatus.width_mhz);
-    els.sig.textContent = lastStatus.signal || "-";
+    els.regSsid.textContent = lastStatus.ssid || "-";
+    els.freq.textContent = freqText;
+    els.regFreq.textContent = freq
+      ? freq + " MHz" + (ch ? " (" + ch + ")" : "") + (lastStatus.width_mhz ? " · " + lastStatus.width_mhz + " MHz" : "")
+      : "-";
+    els.rxSpeed.textContent = formatRate(lastStatus.rx);
+    els.txSpeed.textContent = formatRate(lastStatus.tx);
+    els.sig.textContent = formatSignal(lastStatus.signal);
+    updateSignalIcon(lastStatus.signal);
   } else {
     els.ssid.textContent = t("disconnected");
+    els.regSsid.textContent = t("disconnected");
     els.freq.textContent = "-";
+    els.regFreq.textContent = "-";
     els.rxSpeed.textContent = "-";
     els.txSpeed.textContent = "-";
     els.sig.textContent = "-";
+    updateSignalIcon("");
   }
   updateBanner();
 }
@@ -891,7 +1571,8 @@ function applyLang() {
     el.textContent = t(key);
   });
   applyStatus(lastStatus);
-  if (hasRenderedLogs) renderLogs(lastLogsRaw, true);
+  renderLogFilters();
+  if (hasRenderedLogs) renderLogsDOM();
 }
 
 function setLang(val) {
@@ -918,6 +1599,21 @@ function showToast(msg) {
   toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2600);
 }
 
+function openConfirmModal(title, body, confirmLabel, onConfirm) {
+  els.modalTitle.textContent = title;
+  els.modalBody.textContent = body;
+  els.modalCancel.textContent = t("confirmCancel");
+  els.modalConfirm.textContent = confirmLabel;
+  modalCallback = onConfirm;
+  els.confirmModal.classList.add("open");
+  els.modalCancel.focus();
+}
+
+function closeConfirmModal() {
+  els.confirmModal.classList.remove("open");
+  modalCallback = null;
+}
+
 function switchTab(id, btn) {
   activeTab = id;
   tabEls.forEach((tab) => tab.classList.remove("active"));
@@ -933,10 +1629,10 @@ function switchTab(id, btn) {
   }
 }
 
-function setButtonLoading(btn, label, busy, busyKey, idleKey) {
+function setButtonLoading(btn, label, busy, busyKey, idleText) {
   btn.classList.toggle("loading", busy);
   btn.setAttribute("aria-busy", busy ? "true" : "false");
-  label.textContent = t(busy ? busyKey : idleKey);
+  label.textContent = busy ? t(busyKey) : idleText;
 }
 
 function setIconLoading(btn, busy) {
@@ -976,14 +1672,12 @@ function initKsuNative() {
   } catch (_) {}
 }
 
-// Paint busy feedback before a bridge call can block the WebView.
 function yieldForPaint() {
   return new Promise((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0)));
   });
 }
 
-// Serialize bridge calls; concurrent root shells make the WebView feel frozen.
 function rawExec(cmd, timeoutMs = 8000) {
   const run = () => rawExecOnce(cmd, timeoutMs);
   const result = execQueue.then(run, run);
@@ -1029,7 +1723,7 @@ function makeChevron() {
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("fill", "none");
   svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "2");
+  svg.setAttribute("stroke-width", "2.2");
   svg.setAttribute("stroke-linecap", "round");
   svg.setAttribute("stroke-linejoin", "round");
   svg.setAttribute("class", "log-chev");
@@ -1039,6 +1733,236 @@ function makeChevron() {
   return svg;
 }
 
+function splitTimestamp(ts) {
+  const s = String(ts || "").trim();
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})/);
+  if (m) return { date: m[1], time: m[2] };
+  return { date: "", time: s };
+}
+
+function splitDetail(detail) {
+  const raw = String(detail || "").trim();
+  if (!raw) return { outcome: "", params: "" };
+  const tokens = raw.split(/,\s*/);
+  const paramTokens = [];
+  const msgTokens = [];
+  tokens.forEach((tok) => {
+    if (/^[a-zA-Z_][a-zA-Z0-9_]*=/.test(tok)) {
+      paramTokens.push(normalizeUnits(tok));
+    } else if (tok) {
+      msgTokens.push(normalizeUnits(tok));
+    }
+  });
+  return {
+    outcome: msgTokens.join(", "),
+    params: paramTokens.join("\n")
+  };
+}
+
+function parseLogLine(line) {
+  const parts = line.split(" | ");
+  if (parts.length < 4) {
+    return {
+      structured: false,
+      rawLine: line,
+      date: "",
+      time: "",
+      src: "",
+      action: "",
+      status: "",
+      outcome: line,
+      detailsBlock: ""
+    };
+  }
+  const tsParts = splitTimestamp(parts[0]);
+  const src = parts[1].trim().toUpperCase();
+  const action = normalizeUnits(parts[2].trim());
+  const status = parts[3].trim().toUpperCase();
+  const detailParsed = splitDetail(parts[4] || "");
+  const rawTrace = parts.length >= 6 ? parts.slice(5).join(" | ").replace(/\\n/g, "\n").trim() : "";
+  const blocks = [];
+  if (detailParsed.params) blocks.push(detailParsed.params);
+  if (rawTrace) blocks.push(rawTrace);
+  return {
+    structured: true,
+    rawLine: line,
+    date: tsParts.date,
+    time: tsParts.time,
+    src,
+    action,
+    status,
+    outcome: detailParsed.outcome,
+    detailsBlock: blocks.join("\n\n")
+  };
+}
+
+function badgeClassForStatus(status) {
+  if (status === "OK") return "badge-ok";
+  if (status === "NOOP") return "badge-noop";
+  if (status === "WARN" || status === "WARNING") return "badge-warn";
+  return "badge-err";
+}
+
+function statusMatchesFilter(status, filter) {
+  if (filter === "ALL") return true;
+  if (filter === "ERR") return status !== "OK" && status !== "NOOP" && status !== "WARN" && status !== "WARNING";
+  if (filter === "WARN") return status === "WARN" || status === "WARNING";
+  return status === filter;
+}
+
+function renderFilterGroup(container, options, currentVal, onSelect) {
+  container.textContent = "";
+  const frag = document.createDocumentFragment();
+  options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (opt.value === currentVal ? " active" : "");
+    btn.setAttribute("aria-pressed", opt.value === currentVal ? "true" : "false");
+    btn.textContent = opt.label;
+    btn.addEventListener("click", () => onSelect(opt.value));
+    frag.appendChild(btn);
+  });
+  container.appendChild(frag);
+}
+
+function renderLogFilters() {
+  const hasWarn = parsedLogs.some((e) => e.status === "WARN" || e.status === "WARNING");
+  const statusOpts = [
+    { value: "ALL", label: t("filterAll") },
+    { value: "OK", label: "OK" },
+    { value: "NOOP", label: "NOOP" }
+  ];
+  if (hasWarn) statusOpts.push({ value: "WARN", label: "WARN" });
+  statusOpts.push({ value: "ERR", label: t("filterErr") });
+  if (!statusOpts.some((o) => o.value === logStatusFilter)) logStatusFilter = "ALL";
+
+  const srcSet = new Set(["WEBUI", "BOOT"]);
+  parsedLogs.forEach((e) => {
+    if (e.src) srcSet.add(e.src);
+  });
+  const sourceOpts = [{ value: "ALL", label: t("filterAll") }];
+  Array.from(srcSet).forEach((s) => sourceOpts.push({ value: s, label: s }));
+  if (!sourceOpts.some((o) => o.value === logSourceFilter)) logSourceFilter = "ALL";
+
+  renderFilterGroup(els.statusFilterRow, statusOpts, logStatusFilter, (val) => {
+    logStatusFilter = val;
+    renderLogFilters();
+    renderLogsDOM();
+  });
+  renderFilterGroup(els.sourceFilterRow, sourceOpts, logSourceFilter, (val) => {
+    logSourceFilter = val;
+    renderLogFilters();
+    renderLogsDOM();
+  });
+}
+
+function renderLogsDOM() {
+  const fragment = document.createDocumentFragment();
+  if (!parsedLogs.length) {
+    const empty = document.createElement("div");
+    empty.className = "log-empty";
+    empty.textContent = t("logsEmpty");
+    fragment.appendChild(empty);
+    els.logList.textContent = "";
+    els.logList.appendChild(fragment);
+    return;
+  }
+
+  const filtered = parsedLogs.filter((entry) => {
+    if (!entry.structured) return logStatusFilter === "ALL" && logSourceFilter === "ALL";
+    if (!statusMatchesFilter(entry.status, logStatusFilter)) return false;
+    if (logSourceFilter !== "ALL" && entry.src !== logSourceFilter) return false;
+    return true;
+  });
+
+  if (!filtered.length) {
+    const empty = document.createElement("div");
+    empty.className = "log-empty";
+    empty.textContent = t("logsFilteredEmpty");
+    fragment.appendChild(empty);
+    els.logList.textContent = "";
+    els.logList.appendChild(fragment);
+    return;
+  }
+
+  let currentDate = null;
+  let currentGroup = null;
+
+  filtered.forEach((entry) => {
+    if (entry.date !== currentDate) {
+      currentDate = entry.date;
+      if (currentDate) {
+        const hdr = document.createElement("div");
+        hdr.className = "date-header";
+        hdr.textContent = currentDate;
+        fragment.appendChild(hdr);
+      }
+      currentGroup = document.createElement("div");
+      currentGroup.className = "log-group";
+      fragment.appendChild(currentGroup);
+    }
+
+    const row = document.createElement("div");
+    row.className = "log-item";
+
+    if (entry.structured) {
+      const head = document.createElement("div");
+      head.className = "log-head";
+      const actEl = document.createElement("div");
+      actEl.className = "log-action";
+      actEl.textContent = entry.action;
+
+      const badges = document.createElement("div");
+      badges.className = "log-badges";
+      const srcBadge = document.createElement("span");
+      srcBadge.className = "badge badge-src";
+      srcBadge.textContent = entry.src;
+      const stBadge = document.createElement("span");
+      stBadge.className = "badge " + badgeClassForStatus(entry.status);
+      stBadge.textContent = entry.status;
+      badges.appendChild(srcBadge);
+      badges.appendChild(stBadge);
+      if (entry.detailsBlock) badges.appendChild(makeChevron());
+      head.appendChild(actEl);
+      head.appendChild(badges);
+      row.appendChild(head);
+
+      const meta = document.createElement("div");
+      meta.className = "log-meta";
+      const outEl = document.createElement("div");
+      outEl.className = "log-outcome";
+      outEl.textContent = entry.outcome || "";
+      const timeEl = document.createElement("div");
+      timeEl.className = "log-time";
+      timeEl.textContent = entry.time;
+      meta.appendChild(outEl);
+      meta.appendChild(timeEl);
+      row.appendChild(meta);
+
+      if (entry.detailsBlock) {
+        row.classList.add("expandable");
+        row.setAttribute("role", "button");
+        row.setAttribute("tabindex", "0");
+        row.setAttribute("aria-expanded", "false");
+        const pre = document.createElement("pre");
+        pre.className = "log-raw";
+        pre.textContent = entry.detailsBlock;
+        row.appendChild(pre);
+      }
+    } else {
+      const outEl = document.createElement("div");
+      outEl.className = "log-outcome";
+      outEl.textContent = entry.outcome;
+      row.appendChild(outEl);
+    }
+
+    currentGroup.appendChild(row);
+  });
+
+  els.logList.textContent = "";
+  els.logList.appendChild(fragment);
+}
+
 function renderLogs(rawText, force = false) {
   const nextRaw = rawText || "";
   if (!force && hasRenderedLogs && nextRaw === lastLogsRaw) return;
@@ -1046,81 +1970,12 @@ function renderLogs(rawText, force = false) {
   hasRenderedLogs = true;
 
   const lines = lastLogsRaw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).slice(-50);
-  const fragment = document.createDocumentFragment();
-
-  if (!lines.length) {
-    const empty = document.createElement("div");
-    empty.className = "log-empty";
-    empty.textContent = t("logsEmpty");
-    fragment.appendChild(empty);
-  }
-
+  parsedLogs = [];
   for (let i = lines.length - 1; i >= 0; i--) {
-    const parts = lines[i].split(" | ");
-    const row = document.createElement("div");
-    row.className = "log-item";
-
-    if (parts.length >= 4) {
-      const ts = parts[0];
-      const src = parts[1];
-      const action = parts[2];
-      const status = parts[3];
-      const detail = parts[4] || "";
-      const rawTrace = parts.length >= 6 ? parts.slice(5).join(" | ").replace(/\\n/g, "\n").trim() : "";
-
-      const head = document.createElement("div");
-      head.className = "log-head";
-      const actEl = document.createElement("div");
-      actEl.className = "log-action";
-      actEl.textContent = action;
-
-      const badges = document.createElement("div");
-      badges.className = "log-badges";
-      const srcBadge = document.createElement("span");
-      srcBadge.className = "badge badge-src";
-      srcBadge.textContent = src;
-      const stBadge = document.createElement("span");
-      stBadge.className = "badge " + (status === "ERR" ? "badge-err" : "badge-ok");
-      stBadge.textContent = status;
-      badges.appendChild(srcBadge);
-      badges.appendChild(stBadge);
-      if (rawTrace) badges.appendChild(makeChevron());
-      head.appendChild(actEl);
-      head.appendChild(badges);
-      row.appendChild(head);
-
-      if (detail) {
-        const detEl = document.createElement("div");
-        detEl.className = "log-detail";
-        detEl.textContent = detail;
-        row.appendChild(detEl);
-      }
-      const timeEl = document.createElement("div");
-      timeEl.className = "log-time";
-      timeEl.textContent = ts;
-      row.appendChild(timeEl);
-
-      if (rawTrace) {
-        row.classList.add("expandable");
-        row.setAttribute("role", "button");
-        row.setAttribute("tabindex", "0");
-        row.setAttribute("aria-expanded", "false");
-        const pre = document.createElement("pre");
-        pre.className = "log-raw";
-        pre.textContent = rawTrace;
-        row.appendChild(pre);
-      }
-    } else {
-      const detEl = document.createElement("div");
-      detEl.className = "log-detail";
-      detEl.textContent = lines[i];
-      row.appendChild(detEl);
-    }
-    fragment.appendChild(row);
+    parsedLogs.push(parseLogLine(lines[i]));
   }
-
-  els.logList.textContent = "";
-  els.logList.appendChild(fragment);
+  renderLogFilters();
+  renderLogsDOM();
 }
 
 async function refreshLogs(showMsg = false) {
@@ -1191,22 +2046,12 @@ async function refreshStatus() {
 
 async function manualRefresh(event) {
   const btn = event && event.currentTarget ? event.currentTarget : $("refBtn");
-  const isRegionRefresh = btn === els.regionRefBtn;
   if (btn && btn.classList.contains("icon-btn")) setIconLoading(btn, true);
-  if (isRegionRefresh) {
-    btn.disabled = true;
-    setButtonLoading(btn, els.refreshLabel, true, "refreshBusy", "refreshStatus");
-  }
   try {
     await refreshStatus();
     showToast(t("toastRefreshed"));
   } finally {
-    if (isRegionRefresh) {
-      setButtonLoading(btn, els.refreshLabel, false, "refreshBusy", "refreshStatus");
-      btn.disabled = false;
-    } else if (btn && btn.classList.contains("icon-btn")) {
-      setIconLoading(btn, false);
-    }
+    if (btn && btn.classList.contains("icon-btn")) setIconLoading(btn, false);
   }
 }
 
@@ -1224,7 +2069,6 @@ async function runCoreAction(args, doneMsg) {
   await yieldForPaint();
   const res = await rawExec(PATH_EXPORT + coreCmd(args), 30000);
   logsDirty = true;
-  // A bridge timeout does not kill the core; keep controls locked until it exits.
   if (res.stderr === "timeout") {
     showToast(t("operationRunning"));
     const unlocked = await waitForCoreUnlock();
@@ -1254,14 +2098,17 @@ async function runCoreAction(args, doneMsg) {
 
 async function unlock5GHz() {
   if (isBusy) return;
+  const prevLabel = els.unlockLabel.textContent;
   setBusy(true);
-  setButtonLoading(els.unlockBtn, els.unlockLabel, true, "unlockBusy", "unlockBtn");
+  setButtonLoading(els.unlockBtn, els.unlockLabel, true, "unlockBusy", prevLabel);
   showToast(t("unlockBusy"));
   let result = { keepBusy: false };
   try {
     result = await runCoreAction("apply US --source webui --save", t("unlockDone"));
   } finally {
-    setButtonLoading(els.unlockBtn, els.unlockLabel, false, "unlockBusy", "unlockBtn");
+    els.unlockBtn.classList.remove("loading");
+    els.unlockBtn.setAttribute("aria-busy", "false");
+    updateBanner();
     if (!result.keepBusy) setBusy(false);
   }
 }
@@ -1274,7 +2121,7 @@ async function setCountry(cc, sourceBtn) {
     ? els.resetBtn
     : ccBtns.find((candidate) => candidate.dataset.cc === cc));
   if (btn === els.resetBtn) {
-    setButtonLoading(btn, els.resetLabel, true, "resetBusy", "resetBtn");
+    setButtonLoading(btn, els.resetLabel, true, "resetBusy", t("resetBtn"));
   } else if (btn) {
     btn.classList.add("loading");
     btn.setAttribute("aria-busy", "true");
@@ -1288,7 +2135,7 @@ async function setCountry(cc, sourceBtn) {
     result = await runCoreAction(args, t("toastRefreshed"));
   } finally {
     if (btn === els.resetBtn) {
-      setButtonLoading(btn, els.resetLabel, false, "resetBusy", "resetBtn");
+      setButtonLoading(btn, els.resetLabel, false, "resetBusy", t("resetBtn"));
     } else if (btn) {
       btn.classList.remove("loading");
       btn.setAttribute("aria-busy", "false");
@@ -1300,13 +2147,13 @@ async function setCountry(cc, sourceBtn) {
 async function toggleWifi() {
   if (isBusy) return;
   setBusy(true);
-  setButtonLoading(els.restartBtn, els.restartLabel, true, "restartBusy", "restartWifi");
+  setButtonLoading(els.restartBtn, els.restartLabel, true, "restartBusy", t("restartWifi"));
   showToast(t("toastRestart"));
   let result = { keepBusy: false };
   try {
     result = await runCoreAction("restart --source webui", t("toastRefreshed"));
   } finally {
-    setButtonLoading(els.restartBtn, els.restartLabel, false, "restartBusy", "restartWifi");
+    setButtonLoading(els.restartBtn, els.restartLabel, false, "restartBusy", t("restartWifi"));
     if (!result.keepBusy) setBusy(false);
   }
 }
@@ -1316,7 +2163,7 @@ async function openRepo(event) {
   if (els.repoLink.classList.contains("loading")) return;
   els.repoLink.classList.add("loading");
   els.repoLink.setAttribute("aria-busy", "true");
-  els.repoLabel.textContent = t("repoBusy");
+  els.repoTitle.textContent = t("repoBusy");
   try {
     await yieldForPaint();
     const url = "https://github.com/Elcapitanoe/5ghz-unlocker";
@@ -1325,8 +2172,48 @@ async function openRepo(event) {
   } finally {
     els.repoLink.classList.remove("loading");
     els.repoLink.setAttribute("aria-busy", "false");
-    els.repoLabel.textContent = "https://github.com/Elcapitanoe/5ghz-unlocker";
+    els.repoTitle.textContent = t("repoTitle");
   }
+}
+
+async function copyConfigPath() {
+  const pathText = els.cfgPath.textContent.trim();
+  let ok = false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(pathText);
+      ok = true;
+    }
+  } catch (_) {}
+  if (!ok) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = pathText;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (_) {
+      ok = false;
+    }
+  }
+  clearTimeout(copyTimer);
+  els.copyCfgBtn.classList.remove("copied", "copy-err");
+  if (ok) {
+    els.copyCfgBtn.classList.add("copied");
+    els.copyCfgBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    showToast(t("copied"));
+  } else {
+    els.copyCfgBtn.classList.add("copy-err");
+    showToast(t("copyFailed"));
+  }
+  copyTimer = setTimeout(() => {
+    els.copyCfgBtn.classList.remove("copied", "copy-err");
+    els.copyCfgBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  }, 1800);
 }
 
 function toggleLogRow(row) {
@@ -1340,9 +2227,30 @@ function bindEvents() {
   els.unlockBtn.addEventListener("click", unlock5GHz);
   els.restartBtn.addEventListener("click", toggleWifi);
   $("logRefBtn").addEventListener("click", () => refreshLogs(true));
-  $("logClearBtn").addEventListener("click", clearLogs);
-  els.resetBtn.addEventListener("click", () => setCountry("DISABLED", els.resetBtn));
+  $("logClearBtn").addEventListener("click", () => {
+    if (isBusy) return;
+    openConfirmModal(t("confirmClearTitle"), t("confirmClearBody"), t("confirmClearBtn"), clearLogs);
+  });
+  els.resetBtn.addEventListener("click", () => {
+    if (isBusy) return;
+    openConfirmModal(t("confirmResetTitle"), t("confirmResetBody"), t("confirmResetBtn"), () => setCountry("DISABLED", els.resetBtn));
+  });
+  els.modalCancel.addEventListener("click", closeConfirmModal);
+  els.modalConfirm.addEventListener("click", () => {
+    const fn = modalCallback;
+    closeConfirmModal();
+    if (typeof fn === "function") fn();
+  });
+  els.confirmModal.addEventListener("click", (event) => {
+    if (event.target === els.confirmModal) closeConfirmModal();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && els.confirmModal.classList.contains("open")) {
+      closeConfirmModal();
+    }
+  });
   els.repoLink.addEventListener("click", openRepo);
+  els.copyCfgBtn.addEventListener("click", copyConfigPath);
   els.langSel.addEventListener("change", (event) => setLang(event.target.value));
   els.themeSel.addEventListener("change", (event) => setTheme(event.target.value));
 

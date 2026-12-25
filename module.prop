@@ -1,7 +1,7 @@
 id=sweet_5ghz_unlock
 name=5GHz Unlocker
-version=1.0.5
-versionCode=105
+version=1.0.6
+versionCode=106
 author=Elcapitanoe
 description=Unlock 5GHz 80MHz bandwidth only for Redmi Note 10 Pro/Pro Max (sweet/sweetin)
 updateJson=https://github.com/Elcapitanoe/5ghz-unlocker/releases/latest/download/update.json
