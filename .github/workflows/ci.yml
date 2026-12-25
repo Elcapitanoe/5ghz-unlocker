@@ -1,4 +1,4 @@
-name: CI
+name: CI Build
 
 on:
   push:
@@ -7,12 +7,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  check:
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Shell syntax
         run: |
@@ -44,10 +48,13 @@ jobs:
           PY
           node --check /tmp/webui.js
 
-      - name: Package structure dry run
+      - name: Build module zip artifact
         run: |
+          VER=$(grep -E '^version=' module.prop | cut -d= -f2 | tr -d '\r\n')
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          ZIP_NAME="5GHz-Unlocker-SWEET-v${VER}-ci-${SHORT_SHA}.zip"
           chmod +x META-INF/com/google/android/update-binary customize.sh service.sh action.sh wifictl.sh uninstall.sh
-          zip -qr9 /tmp/module.zip \
+          zip -qr9 "$ZIP_NAME" \
             META-INF \
             module.prop \
             customize.sh \
@@ -57,10 +64,10 @@ jobs:
             uninstall.sh \
             country.conf \
             webroot
-          unzip -l /tmp/module.zip
-          python3 - <<'PY'
+          unzip -l "$ZIP_NAME"
+          python3 - <<PY
           from zipfile import ZipFile
-          names = set(ZipFile("/tmp/module.zip").namelist())
+          names = set(ZipFile("${ZIP_NAME}").namelist())
           required = {
               "module.prop",
               "customize.sh",
@@ -76,11 +83,21 @@ jobs:
           missing = required - names
           if missing:
               raise SystemExit(f"missing package entries: {sorted(missing)}")
-          forbidden_prefixes = (".github/",)
-          forbidden = [name for name in names if name.startswith(forbidden_prefixes) or name == "system/vendor/etc/wifi/WCNSS_qcom_cfg.ini"]
+          forbidden = [
+              name for name in names
+              if name.startswith((".github/",))
+              or name == "system/vendor/etc/wifi/WCNSS_qcom_cfg.ini"
+          ]
           if forbidden:
               raise SystemExit(f"repository-only entries in module zip: {forbidden}")
-          if "system/vendor/etc/wifi/WCNSS_qcom_cfg.ini" in names:
-              raise SystemExit("static WCNSS overlay must not be packaged")
           print("Package structure OK")
           PY
+          echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
+
+      - name: Upload CI build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP_NAME }}
+          path: ${{ env.ZIP_NAME }}
+          retention-days: 7
+          if-no-files-found: error
