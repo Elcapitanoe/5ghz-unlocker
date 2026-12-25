@@ -48,12 +48,12 @@ Tap **Action** on the **5GHz Unlocker** card to apply the saved region and print
 
 Tap **WebUI** on the **5GHz Unlocker** module card:
 
-- **Home:** Check the chipset, active regulatory domain, Wi-Fi network, frequency, channel width, signal, and RX/TX link speed. **Unlock 5GHz (US)** explicitly applies and saves `US`.
-- **Region:** Switch between `US`, `SG`, `JP`, `GB`, or `ID`. `ID` forces the Indonesian regulatory domain. The saved choice is applied again after boot.
-- **Logs:** Review bounded execution history from boot, WebUI, Action, restart, reset, and uninstall cleanup, or clear saved logs.
-- **Options:** Switch language (`English` / `Indonesia`), change theme (`System` / `Dark` / `Light`), or reset to stock.
+- **Home:** Check the chipset, active regulatory domain, Wi-Fi network, frequency and channel width, RX/TX link speed, and signal strength (dBm with percentage and a 4-bar indicator). The quick action applies and saves `US`, and switches to an outlined **Re-apply (US)** button when already active and synced with `US`.
+- **Region:** Switch between `US`, `SG`, `JP`, and `ID` (shown with full country names). Selections apply immediately and are re-applied after boot. Includes a top-bar refresh button, a **Restart Wi-Fi** button, and a **Current State** summary card. `ID` forces the Indonesian regulatory domain.
+- **Logs:** Browse execution history grouped by date with `tabular-nums` timestamps and separate **Status** (`All`, `OK`, `NOOP`, `Error`) and **Source** (`All`, `WEBUI`, `BOOT`, and other logged sources) filters. Tap an entry to expand raw parameters and traces, or clear logs with a confirmation dialog.
+- **Options:** Switch language (`English` / `Indonesia`), change theme (`System` / `Dark` / `Light`), open the GitHub repository, copy the target config path (`/vendor/etc/wifi/WCNSS_qcom_cfg.ini`), or use **Reset to Stock (Auto)** with a confirmation dialog.
 
-The Home banner only claims **5 GHz 80 MHz** when the active region matches the saved target and the live link is actually on 5 GHz with 80 MHz width. A 2.4 GHz link, 20 MHz link, unknown width, disconnected state, or region mismatch is shown as partial, disconnected, or mismatched instead.
+The Home banner clearly distinguishes **Active**, **Partially active / Region mismatch**, and **Stock / Disconnected** states, and only claims **5 GHz 80 MHz** when the active region matches the saved target and the live link is actually on 5 GHz with 80 MHz width.
 
 ## Reset and Removal
 
@@ -67,4 +67,3 @@ The Home banner only claims **5 GHz 80 MHz** when the active region matches the 
 - For stable 80 MHz speeds (433 Mbps), set the router's 5 GHz band to a non-DFS channel such as **36-48** or **149-161** with **80 MHz** channel width.
 - A forced region can expose channels or transmit rules that differ from local regulations. Use a router channel that is legal in your location.
 - The module does not run a resident daemon or periodic polling process after boot application finishes.
-
