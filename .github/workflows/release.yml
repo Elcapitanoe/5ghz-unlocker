@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.ref }}
           fetch-depth: 0
@@ -30,15 +30,16 @@ jobs:
           INPUT_FILE: ${{ inputs.filename }}
         run: |
           VER=$(grep -E '^version=' module.prop | cut -d= -f2 | tr -d '\r\n')
-          CODE=$(grep -E '^versionCode=' module.prop | cut -d= -f2 | tr -d '\r\n')
           AUTHOR=$(grep -E '^author=' module.prop | cut -d= -f2 | tr -d '\r\n')
+          COMMIT_COUNT=$(git rev-list --count HEAD)
+          CODE=$((100 + COMMIT_COUNT))
 
           if ! printf '%s' "$VER" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "Invalid version in module.prop: $VER"
             exit 1
           fi
           if ! printf '%s' "$CODE" | grep -Eq '^[0-9]+$'; then
-            echo "Invalid versionCode in module.prop: $CODE"
+            echo "Invalid versionCode computed: $CODE"
             exit 1
           fi
           if [ "$AUTHOR" != "Elcapitanoe" ]; then
@@ -76,6 +77,7 @@ jobs:
             fi
           fi
 
+          sed -i "s/^versionCode=.*/versionCode=${CODE}/" module.prop
           echo "VER=$VER" >> "$GITHUB_ENV"
           echo "CODE=$CODE" >> "$GITHUB_ENV"
           echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
@@ -233,7 +235,7 @@ jobs:
           EOF
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65
         with:
           tag_name: ${{ env.VER }}
           name: ${{ env.VER }}

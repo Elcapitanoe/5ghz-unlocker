@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
 
       - name: Shell syntax
         run: |
@@ -51,6 +53,9 @@ jobs:
       - name: Build module zip artifact
         run: |
           VER=$(grep -E '^version=' module.prop | cut -d= -f2 | tr -d '\r\n')
+          COMMIT_COUNT=$(git rev-list --count HEAD)
+          CODE=$((100 + COMMIT_COUNT))
+          sed -i "s/^versionCode=.*/versionCode=${CODE}/" module.prop
           SHORT_SHA=$(git rev-parse --short HEAD)
           ZIP_NAME="5GHz-Unlocker-SWEET-v${VER}-ci-${SHORT_SHA}.zip"
           chmod +x META-INF/com/google/android/update-binary customize.sh service.sh action.sh wifictl.sh uninstall.sh
@@ -92,6 +97,7 @@ jobs:
               raise SystemExit(f"repository-only entries in module zip: {forbidden}")
           print("Package structure OK")
           PY
+          echo "CODE=$CODE" >> "$GITHUB_ENV"
           echo "ZIP_NAME=$ZIP_NAME" >> "$GITHUB_ENV"
 
       - name: Upload CI build artifact
