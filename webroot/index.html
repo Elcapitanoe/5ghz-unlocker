@@ -1179,7 +1179,7 @@ const tabEls = Array.from(document.querySelectorAll(".tab"));
 
 let MODDIR = "/data/adb/modules/sweet_5ghz_unlock";
 let LOGFILE = MODDIR + "/exec.log";
-let appVer = "1.0.5 (105)";
+let appVer = "1.0.6 (106)";
 let currentLang = "en";
 let toastTimer = null;
 let copyTimer = null;
@@ -1417,6 +1417,22 @@ function formatRate(raw) {
   return normalizeUnits(raw);
 }
 
+function signalToPercent(dbm) {
+  if (!Number.isFinite(dbm)) return null;
+  if (dbm <= -100) return 0;
+  if (dbm >= -50) return 100;
+  return Math.round(2 * (dbm + 100));
+}
+
+function formatSignal(signalStr) {
+  const raw = String(signalStr || "").trim();
+  if (!raw || raw === "-") return "-";
+  const m = raw.match(/-?\d+/);
+  if (!m) return raw;
+  const pct = signalToPercent(Number(m[0]));
+  return pct === null ? raw : raw + " (" + pct + "%)";
+}
+
 function updateSignalIcon(signalStr) {
   const m = String(signalStr || "").match(/-?\d+/);
   let level = 0;
@@ -1532,7 +1548,7 @@ function applyStatus(status) {
       : "-";
     els.rxSpeed.textContent = formatRate(lastStatus.rx);
     els.txSpeed.textContent = formatRate(lastStatus.tx);
-    els.sig.textContent = lastStatus.signal || "-";
+    els.sig.textContent = formatSignal(lastStatus.signal);
     updateSignalIcon(lastStatus.signal);
   } else {
     els.ssid.textContent = t("disconnected");
